@@ -434,11 +434,72 @@ class TravelMindRegressionTests(unittest.TestCase):
 
         item = days[0]["items"][0]
         self.assertEqual(item["location"], "深圳站/福田站 → 广州南站")
-        self.assertEqual(item["transport"], "高铁/动车/城际")
+        self.assertEqual(item["transport"], "火车")
         self.assertEqual(item["place_source"], "transport_note")
         self.assertFalse(item["is_real_place"])
         self.assertNotIn("建议优先住在", item["location"])
         self.assertIn("返程交通说明", item["validation_note"])
+
+    def test_day1_outbound_transfer_is_not_misclassified_as_return_transfer(self):
+        planner = planner_with_toolbox(FakeToolbox())
+        days = planner._materialize_llm_itinerary(
+            {
+                "days": [
+                    {
+                        "day": 1,
+                        "theme": "抵达深圳与城市初体验",
+                        "items": [
+                            {
+                                "title": "广州南站乘高铁前往深圳",
+                                "category": "transfer",
+                                "transport": "rail",
+                                "duration": "约35分钟",
+                                "detail": "从广州南站乘坐高铁抵达深圳北站，之后前往酒店寄存行李。",
+                                "estimated_price_range": "75-85",
+                            }
+                        ],
+                    },
+                    {
+                        "day": 2,
+                        "theme": "南山漫游与返程",
+                        "items": [
+                            {
+                                "title": "深圳北站乘高铁返回广州",
+                                "category": "transfer",
+                                "transport": "rail",
+                                "duration": "约35分钟",
+                                "detail": "从深圳北站乘高铁返回广州南站。",
+                            }
+                        ],
+                    },
+                ]
+            },
+            {"originCity": "广州", "destinationCity": "深圳", "startDate": "2026-11-29", "days": 2},
+            {
+                "recommended": "rail",
+                "options": [
+                    {
+                        "mode": "rail",
+                        "origin_detail": "广州南站",
+                        "destination_detail": "深圳北站",
+                    }
+                ],
+            },
+            {"recommended_modes": ["transit", "taxi"]},
+            {"area_recommendation": "建议优先住在福田中心区周边，减少换乘和搬运行李。"},
+            {},
+        )
+
+        outbound_item = days[0]["items"][0]
+        self.assertEqual(outbound_item["location"], "广州南站 → 深圳北站")
+        self.assertNotIn("深圳 → 广州", outbound_item["location"])
+        self.assertNotIn("返回广州", outbound_item["detail"])
+        self.assertIn("抵达深圳北站", outbound_item["detail"])
+        self.assertIn("去程交通说明", outbound_item["validation_note"])
+
+        return_item = days[1]["items"][0]
+        self.assertEqual(return_item["location"], "深圳北站 → 广州南站")
+        self.assertIn("返程交通说明", return_item["validation_note"])
 
     def test_rule_fallback_itinerary_prefers_same_cluster(self):
         planner = planner_with_toolbox(FakeToolbox())

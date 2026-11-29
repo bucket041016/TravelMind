@@ -500,6 +500,9 @@ def _materialize_llm_itinerary(
             slot = TIME_SLOTS[index] if index < len(TIME_SLOTS) else f"第 {index + 1} 段"
             category = _normalize_llm_category(raw_item.get("category"))
             is_return_transfer = _is_return_transfer_raw_item(raw_item, category, prefs, day_number)
+            is_outbound_transfer = (not is_return_transfer) and _is_outbound_transfer_raw_item(
+                raw_item, category, prefs, day_number
+            )
             candidate = _find_llm_candidate(raw_item, lookup)
             is_suggestion = bool(raw_item.get("is_suggestion")) or candidate is None
             if candidate and category in {"activity", "food"}:
@@ -553,6 +556,8 @@ def _materialize_llm_itinerary(
                 )
             if is_return_transfer:
                 _normalize_return_transfer_item(item, raw_item, prefs, routes)
+            elif is_outbound_transfer:
+                _normalize_outbound_transfer_item(item, raw_item, prefs, routes)
             items.append(item)
 
         materialized_days.append(
@@ -591,14 +596,99 @@ def _display_transport_text(value: Any) -> str:
         return MODE_LABELS.get(LOCAL_MODE_MAP[raw], raw)
     return raw
 
+_RETURN_TRANSFER_KEYWORDS = ("返程", "返回", "回程", "回到", "返家", "回家")
+_OUTBOUND_TRANSFER_KEYWORDS = ("前往", "抵达", "到达", "出发前往", "出发去", "去往", "启程")
+
+
+def _has_directed_route(text: str, start_city: str, end_city: str) -> bool:
+    if not text or not start_city or not end_city or start_city == end_city:
+        return False
+    pattern = rf"{re.escape(start_city)}[^\n，。；;]*?(?:->|→|到|至|前往|去|返回|回)\s*[^\n，。；;]*?{re.escape(end_city)}"
+    return bool(re.search(pattern, text))
+
+
+def _is_outbound_transfer_raw_item(raw_item: dict[str, Any], category: str, prefs: dict[str, Any], day_number: int) -> bool:
+    if category != "transfer" or day_number != 1:
+        return False
+    text = " ".join(str(raw_item.get(key) or "") for key in ["title", "location", "transport", "duration", "detail"])
+    origin = str(prefs.get("originCity") or "").strip()
+    destination = str(prefs.get("destinationCity") or "").strip()
+    if any(keyword in text for keyword in _RETURN_TRANSFER_KEYWORDS):
+        return False
+    if _has_directed_route(text, origin, destination):
+        return True
+    if origin and origin in text and any(keyword in text for keyword in _OUTBOUND_TRANSFER_KEYWORDS):
+        return True
+    return False
+
+
 def _is_return_transfer_raw_item(raw_item: dict[str, Any], category: str, prefs: dict[str, Any], day_number: int) -> bool:
     if category != "transfer":
         return False
     text = " ".join(str(raw_item.get(key) or "") for key in ["title", "location", "transport", "duration", "detail"])
-    origin = str(prefs.get("originCity") or "")
-    if origin and origin in text:
+    origin = str(prefs.get("originCity") or "").strip()
+    destination = str(prefs.get("destinationCity") or "").strip()
+    total_days = int(prefs.get("days") or 1)
+    has_return_kw = any(keyword in text for keyword in _RETURN_TRANSFER_KEYWORDS)
+    has_outbound_kw = any(keyword in text for keyword in _OUTBOUND_TRANSFER_KEYWORDS)
+
+    # 显式去程方向（出发地 → 目的地）且不含返程词，绝不误判为返程（例如 Day1 抵达或一日游早间出发）
+    if _has_directed_route(text, origin, destination) and not has_return_kw:
+        return False
+    # 非最后一天且带有去程/抵达意图（如 Day1 从出发地前往目的地），不判定为返程
+    if day_number < total_days and not has_return_kw:
+        return False
+    if has_return_kw:
         return True
-    return day_number == prefs.get("days") and any(keyword in text for keyword in ["返程", "返回", "回程", "回到", "返家", "回家"])
+    if _has_directed_route(text, destination, origin):
+        return True
+    if day_number == total_days and origin and origin in text and not has_outbound_kw:
+        return True
+    return False
+
+
+def _normalize_outbound_transfer_item(
+    item: dict[str, Any],
+    raw_item: dict[str, Any],
+    prefs: dict[str, Any],
+    routes: dict[str, Any],
+) -> None:
+    title = str(item.get("title") or raw_item.get("title") or "")
+    item["category"] = "transfer"
+    item["location"] = _outbound_transfer_location(title, raw_item, prefs, routes)
+    item["address"] = ""
+    item["transport"] = _display_transport_text(raw_item.get("transport") or routes.get("recommended") or item.get("transport"))
+    item["place_source"] = "transport_note"
+    item["location_source"] = "missing"
+    item["location_point"] = None
+    item["map_included"] = False
+    item["is_real_place"] = False
+    item["validation_note"] = "去程交通说明，不作为目的地景点安排。"
+
+
+def _outbound_transfer_location(
+    title: str,
+    raw_item: dict[str, Any],
+    prefs: dict[str, Any],
+    routes: dict[str, Any],
+) -> str:
+    origin = str(prefs.get("originCity") or "").strip()
+    destination = str(prefs.get("destinationCity") or "").strip()
+    text = str(raw_item.get("location") or title or "").strip()
+    if _looks_like_lodging_text(text) or _has_directed_route(text, destination, origin):
+        text = title
+    route_match = re.search(r"(.+?)\s*(?:->|→|到|至)\s*(.+?)(?:（|\(|，|,|。|$)", text)
+    if route_match:
+        left = route_match.group(1).strip()
+        right = route_match.group(2).strip()
+        if not (destination and origin and destination in left and origin in right):
+            return f"{left} → {right}"
+    for option in routes.get("options", []):
+        if option.get("mode") == routes.get("recommended"):
+            origin_detail = option.get("origin_detail") or f"{origin}车站"
+            destination_detail = option.get("destination_detail") or f"{destination}车站"
+            return f"{origin_detail} → {destination_detail}"
+    return f"{origin} → {destination}"
 
 def _normalize_return_transfer_item(
     item: dict[str, Any],
@@ -649,7 +739,7 @@ def _default_return_transfer_detail(raw_item: dict[str, Any], prefs: dict[str, A
     detail = str(raw_item.get("detail") or "").strip()
     if detail and not _looks_like_lodging_text(detail):
         return detail
-    mode_label = MODE_LABELS.get(routes.get("recommended"), routes.get("recommended", "高铁/动车/城际"))
+    mode_label = MODE_LABELS.get(routes.get("recommended"), routes.get("recommended", "火车"))
     return f"按{mode_label}返回{prefs.get('originCity', '出发城市')}，这是返程交通安排，不需要再安排目的地住宿。"
 
 def _fallback_cost_for_category(category: str) -> int:

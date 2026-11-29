@@ -33,6 +33,8 @@ CITY_CENTER_COORDS = {
 }
 
 INTERCITY_MODE_MAP = {
+    "火车": "rail",
+    "铁路": "rail",
     "高铁": "rail",
     "高铁/动车/城际": "rail",
     "高铁/城际": "rail",
@@ -59,7 +61,7 @@ LOCAL_MODE_MAP = {
 }
 
 MODE_LABELS = {
-    "rail": "高铁/动车/城际",
+    "rail": "火车",
     "flight": "飞机航班",
     "driving": "自驾",
     "transit": "公共交通",

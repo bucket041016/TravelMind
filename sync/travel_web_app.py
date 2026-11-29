@@ -218,7 +218,7 @@ class PlanRequest(BaseModel):
     days: int = 2
     travelers: int = 1
     budget: int | None = None
-    intercityModes: list[str] = Field(default_factory=lambda: ["高铁/动车/城际", "自驾"])
+    intercityModes: list[str] = Field(default_factory=lambda: ["火车", "自驾"])
     localModes: list[str] = Field(default_factory=lambda: ["公共交通", "打车", "步行"])
     hotelLevel: str = Field(default="舒适", max_length=20)
     interests: list[str] = Field(default_factory=lambda: ["经典景点", "美食", "地方特色"])
