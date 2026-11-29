@@ -68,6 +68,35 @@ const customItemCost = document.querySelector("#customItemCost");
 const customItemTransport = document.querySelector("#customItemTransport");
 const customItemDuration = document.querySelector("#customItemDuration");
 const customItemDetail = document.querySelector("#customItemDetail");
+const homeStage = document.querySelector("#homeStage");
+const workbenchGrid = document.querySelector("#workbenchGrid");
+const mainTabsBar = document.querySelector("#mainTabsBar");
+const savedSessionBanner = document.querySelector("#savedSessionBanner");
+const planSkeleton = document.querySelector("#planSkeleton");
+const themeToggleButton = document.querySelector("#themeToggleButton");
+const brandHomeTrigger = document.querySelector("#brandHomeTrigger");
+const wizardStepTabs = document.querySelectorAll("[data-wizard-step]");
+const wizardPanes = document.querySelectorAll("[data-wizard-pane]");
+const wizardPrevBtn = document.querySelector("#wizardPrevBtn");
+const wizardNextBtn = document.querySelector("#wizardNextBtn");
+const wizardStepNum = document.querySelector("#wizardStepNum");
+const wizardProgressFill = document.querySelector("#wizardProgressFill");
+const swapCitiesButton = document.querySelector("#swapCitiesButton");
+const dateHintBadge = document.querySelector("#dateHintBadge");
+const budgetPerDayHint = document.querySelector("#budgetPerDayHint");
+const collapseFollowupButton = document.querySelector("#collapseFollowupButton");
+const floatingFollowupBtn = document.querySelector("#floatingFollowupBtn");
+const followupBackdrop = document.querySelector("#followupBackdrop");
+const reopenWizardButton = document.querySelector("#reopenWizardButton");
+const toastContainer = document.querySelector("#toastContainer");
+
+let currentWizardStep = 0;
+let isPlanningActive = false;
+let followupCollapsed = false;
+let sectionScrollObserver = null;
+let activeInteractiveMap = null;
+const themeStorageKey = "travelmind:theme:v1";
+const followupCollapsedKey = "travelmind:followupCollapsed:v1";
 
 const planningStages = [
   "理解旅行偏好",
@@ -96,7 +125,9 @@ const learnedHintRules = [
 ];
 
 let progressTimer = null;
+let progressCreepTimer = null;
 let progressIndex = 0;
+let progressPercentValue = 0;
 let currentPlanData = null;
 let currentMarkdown = "";
 let editMode = false;
@@ -195,24 +226,26 @@ async function loadPresetPlan(presetId) {
     const payload = await response.json();
     const plan = payload?.plan;
     if (!plan) throw new Error("精选示例数据为空");
+    isPlanningActive = false;
+    if (planningProgress) planningProgress.hidden = true;
+    if (planSkeleton) planSkeleton.hidden = true;
     currentPlanData = normalizePlanData(clonePlan(plan));
     currentMarkdown = plan.markdown || buildMarkdownFromPlan(currentPlanData);
     budgetAdjusted = false;
     editMode = false;
     clearEditHistory();
+    followupMessages = [];
+    renderEmptyFollowupState();
     if (editPlanButton) editPlanButton.textContent = "编辑行程";
     renderPlanResult(currentPlanData);
     renderMarkdownResult(currentMarkdown);
     setActiveTab("result", { skipSave: true });
     setTrace([], { skipSave: true });
-    appendMessage(
-      "assistant",
-      `已为您免额度秒开精选示例「${payload.title || presetId}」。支持直接点击上方「编辑行程」拖拽调序、加减天数或导出 PDF。`,
-      { skipSave: true },
-    );
+    showToast(`已秒开精选方案：${payload.title || presetId}`, "success");
     saveSessionSnapshot();
     scrollWorkspaceToTop();
   } catch (error) {
+    showToast(`加载示例失败：${error.message}`, "error");
     appendMessage("assistant", `请求失败：${error.message}`, { skipSave: true });
   }
 }
@@ -599,23 +632,67 @@ function restoreFollowupMessages(messages) {
   });
 }
 
+function showToast(_message, _type = "info") {
+  // 已关闭右侧浮出通知弹窗，交互反馈改由就地 UI 动效承接
+}
+
+function setPlanButtonLoading(loading, labelText = "") {
+  if (!planButton) return;
+  planButton.disabled = Boolean(loading);
+  planButton.classList.toggle("is-loading", Boolean(loading));
+  const labelNode = planButton.querySelector(".btn-label");
+  const nextText = labelText || (loading ? "规划中..." : "生成旅行计划");
+  if (labelNode) {
+    labelNode.textContent = nextText;
+  } else {
+    planButton.textContent = nextText;
+  }
+}
+
+function syncFollowupVisibility() {
+  const inWorkbench = Boolean(workbenchGrid && !workbenchGrid.hidden);
+  if (!inWorkbench) {
+    if (floatingFollowupBtn) floatingFollowupBtn.hidden = true;
+    if (followupBackdrop) followupBackdrop.hidden = true;
+    appShell?.classList.remove("mobile-followup-open");
+    return;
+  }
+  const isNarrow = window.innerWidth <= 1180;
+  if (isNarrow) {
+    const isOpen = appShell?.classList.contains("mobile-followup-open");
+    if (floatingFollowupBtn) floatingFollowupBtn.hidden = Boolean(isOpen);
+    if (followupBackdrop) followupBackdrop.hidden = !isOpen;
+  } else {
+    appShell?.classList.remove("mobile-followup-open");
+    if (followupBackdrop) followupBackdrop.hidden = true;
+    appShell?.classList.toggle("followup-collapsed", followupCollapsed);
+    if (floatingFollowupBtn) floatingFollowupBtn.hidden = !followupCollapsed;
+  }
+}
+
 function setPlannedMode(enabled) {
   appShell.classList.toggle("has-plan", enabled);
+  if (homeStage) homeStage.hidden = enabled || isPlanningActive;
+  if (workbenchGrid) workbenchGrid.hidden = !(enabled || isPlanningActive);
+  if (mainTabsBar) mainTabsBar.hidden = true;
   resultNavPanel.hidden = !enabled;
   setNavCollapsed(enabled ? readNavCollapsed() : false, { persist: false });
-  if (inputPanels) inputPanels.hidden = enabled;
+  if (inputPanels) inputPanels.hidden = false;
   if (backHomeButton) backHomeButton.hidden = !enabled;
   if (editPlanButton) editPlanButton.hidden = !enabled;
   if (exportDropdown) exportDropdown.hidden = !enabled;
+  if (savedSessionBanner) {
+    savedSessionBanner.hidden = enabled || !currentPlanData;
+  }
   if (!enabled) {
     editMode = false;
     budgetAdjusted = false;
     appShell.classList.remove("show-inputs");
     if (modifyPanel) modifyPanel.open = false;
-    if (inputPanels) inputPanels.hidden = false;
     if (editPlanButton) editPlanButton.textContent = "编辑行程";
     if (exportMenu) exportMenu.hidden = true;
   }
+  syncFollowupVisibility();
 }
 
 function sanitizeFilename(value) {
@@ -671,7 +748,7 @@ function buildTripPrompt() {
   const payload = buildPlanPayload();
   const intercityText = payload.intercityModes.length
     ? payload.intercityModes.join("、")
-    : "高铁/动车/城际、自驾";
+    : "火车、自驾";
   const localText = payload.localModes.length ? payload.localModes.join("、") : "公共交通、打车、步行";
   const profile = payload.preferenceProfile || {};
   const learnedText = profile.learnedHints?.length ? `；已记住：${profile.learnedHints.join("、")}` : "";
@@ -718,7 +795,7 @@ function buildPlanPayload() {
     days: Number.parseInt(days, 10) || 2,
     travelers: Number.parseInt(travelers, 10) || 1,
     budget: budget ? Number.parseInt(budget, 10) : null,
-    intercityModes: intercityModes.length ? intercityModes : ["高铁/动车/城际", "自驾"],
+    intercityModes: intercityModes.length ? intercityModes : ["火车", "自驾"],
     localModes: localModes.length ? localModes : ["公共交通", "打车", "步行"],
     hotelLevel,
     interests: interests.length ? interests : ["经典景点"],
@@ -764,48 +841,125 @@ function renderProgressSteps(activeIndex = 0, failed = false) {
   progressSteps.innerHTML = planningStages
     .map((stage, index) => {
       let className = "progress-step";
-      if (failed && index === activeIndex) className += " error";
-      else if (index < activeIndex) className += " done";
-      else if (index === activeIndex) className += " running";
-      return `<div class="${className}">${escapeHtml(stage)}</div>`;
+      let dotText = String(index + 1);
+      if (failed && index === activeIndex) {
+        className += " error";
+        dotText = "!";
+      } else if (index < activeIndex) {
+        className += " done";
+        dotText = "✓";
+      } else if (index === activeIndex) {
+        className += " running";
+        dotText = "●";
+      }
+      return `<div class="${className}"><span class="step-dot" aria-hidden="true">${dotText}</span><span>${escapeHtml(stage)}</span></div>`;
     })
     .join("");
 }
 
-function setProgress(percent, label) {
-  progressFill.style.width = `${percent}%`;
-  progressPercent.textContent = `${percent}%`;
-  progressLabel.textContent = label;
+function stopProgressTimers() {
+  clearInterval(progressTimer);
+  progressTimer = null;
+  clearInterval(progressCreepTimer);
+  progressCreepTimer = null;
 }
 
-function startPlanningProgress() {
-  clearInterval(progressTimer);
-  planningProgress.hidden = false;
-  progressIndex = 0;
-  renderProgressSteps(progressIndex);
-  setProgress(8, planningStages[0]);
-
+function startSimulatedProgressTimer() {
+  stopProgressTimers();
   progressTimer = setInterval(() => {
     progressIndex = Math.min(progressIndex + 1, planningStages.length - 1);
-    const cappedPercent = Math.min(88, 8 + progressIndex * 15);
+    const cappedPercent = Math.min(88, 10 + progressIndex * 11);
     renderProgressSteps(progressIndex);
     setProgress(cappedPercent, planningStages[progressIndex]);
     if (progressIndex >= planningStages.length - 1) {
       clearInterval(progressTimer);
+      progressTimer = null;
     }
-  }, 900);
+  }, 1100);
+}
+
+function startStageCreepTimer(stage) {
+  clearInterval(progressCreepTimer);
+  progressCreepTimer = null;
+  const stageCeiling = Math.min(95, 10 + (stage + 1) * 11 - 2);
+  progressCreepTimer = setInterval(() => {
+    if (!isPlanningActive || progressPercentValue >= stageCeiling) {
+      clearInterval(progressCreepTimer);
+      progressCreepTimer = null;
+      return;
+    }
+    setProgress(progressPercentValue + 1, planningStages[progressIndex]);
+  }, 1800);
+}
+
+function setProgress(percent, label, options = {}) {
+  const numeric = Number.isFinite(Number(percent)) ? Math.round(Number(percent)) : 0;
+  const clamped = Math.max(0, Math.min(100, numeric));
+  const nextPercent = options.force ? clamped : Math.max(progressPercentValue, clamped);
+  const changed = nextPercent !== progressPercentValue;
+  progressPercentValue = nextPercent;
+  progressFill.style.width = `${nextPercent}%`;
+  progressPercent.textContent = `${nextPercent}%`;
+  if (changed) {
+    progressPercent.classList.remove("is-bumping");
+    void progressPercent.offsetWidth;
+    progressPercent.classList.add("is-bumping");
+  }
+  if (label !== undefined && label !== null) {
+    progressLabel.textContent = label;
+  }
+}
+
+function startPlanningProgress(options = {}) {
+  const { preserveCurrentPlan = false, useSimulatedTimer = true } = options;
+  stopProgressTimers();
+  isPlanningActive = true;
+  progressPercentValue = 0;
+  if (homeStage) homeStage.hidden = true;
+  if (workbenchGrid) workbenchGrid.hidden = false;
+  planningProgress.hidden = false;
+  planningProgress.classList.remove("is-failed");
+  planningProgress.classList.add("is-running");
+
+  const showOldPlan = Boolean(preserveCurrentPlan && currentPlanData);
+  if (planSkeleton) planSkeleton.hidden = showOldPlan;
+  if (planResult) planResult.hidden = !showOldPlan;
+  if (!showOldPlan && resultNavPanel) resultNavPanel.hidden = true;
+  if (!currentPlanData && planResult) planResult.innerHTML = "";
+
+  syncFollowupVisibility();
+  progressIndex = 0;
+  renderProgressSteps(progressIndex);
+  setProgress(8, planningStages[0], { force: true });
+
+  if (useSimulatedTimer) {
+    startSimulatedProgressTimer();
+  } else {
+    startStageCreepTimer(0);
+  }
 }
 
 function completePlanningProgress() {
-  clearInterval(progressTimer);
+  stopProgressTimers();
+  isPlanningActive = false;
+  planningProgress.classList.remove("is-running", "is-failed");
+  if (planSkeleton) planSkeleton.hidden = true;
+  if (planResult) planResult.hidden = false;
+  progressIndex = planningStages.length;
   renderProgressSteps(planningStages.length);
-  setProgress(100, "规划完成");
+  setProgress(100, "规划完成", { force: true });
 }
 
 function failPlanningProgress() {
-  clearInterval(progressTimer);
+  stopProgressTimers();
+  isPlanningActive = false;
+  planningProgress.classList.remove("is-running");
+  planningProgress.classList.add("is-failed");
+  if (planSkeleton) planSkeleton.hidden = true;
+  if (currentPlanData && planResult) planResult.hidden = false;
   renderProgressSteps(Math.min(progressIndex, planningStages.length - 1), true);
-  setProgress(Math.max(12, Number.parseInt(progressPercent.textContent, 10) || 12), "规划失败");
+  setProgress(Math.max(12, progressPercentValue || 12), "规划失败", { force: true });
+  if (backHomeButton) backHomeButton.hidden = false;
 }
 
 function clearEmptyFollowupState() {
@@ -818,11 +972,14 @@ function appendMessage(role, content, options = {}) {
   const article = document.createElement("article");
   article.className = `message ${role}`;
   if (options.id) article.id = options.id;
-  const avatarText = role === "user" ? "U" : "A";
+  const avatarText = role === "user" ? "我" : "AI";
   const avatarClass = role === "user" ? "user" : "bot";
+  const typingDots = options.typing
+    ? `<span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>`
+    : "";
   article.innerHTML = `
     <div class="avatar ${avatarClass}">${avatarText}</div>
-    <div class="bubble ${options.typing ? "typing" : ""}">${options.html ? content : renderMarkdown(content)}</div>
+    <div class="bubble ${options.typing ? "typing" : ""}">${typingDots}${options.html ? content : renderMarkdown(content)}</div>
   `;
   followupLog.appendChild(article);
   scrollFollowupToBottom();
@@ -833,50 +990,30 @@ function appendMessage(role, content, options = {}) {
 }
 
 function renderEmptyResult() {
+  destroyInteractiveMap();
   currentPlanData = null;
   currentMarkdown = "";
+  isPlanningActive = false;
+  if (planSkeleton) planSkeleton.hidden = true;
   setPlannedMode(false);
   planResult.hidden = false;
-  markdownResult.hidden = true;
-  planResult.innerHTML = `
-    <div class="empty-result empty-result--hero">
-      <div class="empty-orbit" aria-hidden="true"><span>TM</span></div>
-      <div class="empty-kicker">TRAVEL WORKSPACE · READY</div>
-      <strong>把下一段旅程，变成一张清晰的行动地图</strong>
-      <p>填写出发地、目的地和偏好，TravelMind 会把路线、酒店、天气、景点与预算组织成可执行的旅行桌面。</p>
-      <div class="empty-feature-grid" aria-label="规划能力">
-        <span><b>01</b>多路线对比</span>
-        <span><b>02</b>每日节奏编排</span>
-        <span><b>03</b>天气与预算联动</span>
-      </div>
-      <div class="preset-demo-row" aria-label="免额度精选示例">
-        <button class="preset-chip" type="button" data-preset-id="gz-sz-2d">免额度体验：广州 → 深圳 2 天</button>
-        <button class="preset-chip" type="button" data-preset-id="cd-3d">免额度体验：成都 3 天慢生活</button>
-      </div>
-    </div>
-  `;
-  markdownResult.innerHTML = `<div class="empty-result"><strong>暂无方案原文</strong><p>生成行程后，这里会显示 Markdown 版本，便于复制或归档。</p></div>`;
+  if (markdownResult) markdownResult.hidden = true;
+  planResult.innerHTML = "";
+  if (markdownResult) markdownResult.innerHTML = "";
 }
 
 function setActiveTab(tabName, options = {}) {
-  activeTabName = tabName || "result";
-  tabButtons.forEach((button) => {
-    const active = button.dataset.tab === activeTabName;
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-selected", String(active));
-  });
-  planResult.hidden = activeTabName !== "result";
-  markdownResult.hidden = activeTabName !== "markdown";
+  activeTabName = "result";
+  planResult.hidden = false;
+  if (markdownResult) markdownResult.hidden = true;
   scrollWorkspaceToTop();
   if (!options.skipSave) saveSessionSnapshot();
 }
 
 function renderMarkdownResult(markdown) {
-  markdownResult.innerHTML = `
-    <article class="markdown-card">
-      ${renderMarkdown(markdown || "暂无方案原文。")}
-    </article>
-  `;
+  if (!markdownResult) return;
+  markdownResult.hidden = true;
+  markdownResult.innerHTML = "";
 }
 
 function formatMoney(value) {
@@ -886,7 +1023,7 @@ function formatMoney(value) {
 
 function modeLabel(mode) {
   return {
-    rail: "高铁/动车/城际",
+    rail: "火车",
     flight: "飞机航班",
     driving: "自驾",
     transit: "公共交通",
@@ -918,11 +1055,12 @@ function renderNamedItems(items, limit = 6, options = {}) {
       let actionHtml = "";
       if (options.kind === "hotel") {
         actionHtml = isSelectedHotel
-          ? `<span class="mini-badge selected">当前入住</span>`
+          ? `<span class="mini-badge selected"><span class="badge-check" aria-hidden="true">✓</span>当前入住</span>`
           : `<button type="button" class="mini-action-btn" data-select-hotel-index="${index}">设为入住</button>`;
       } else if (options.group) {
         actionHtml = `<button type="button" class="mini-action-btn" data-add-candidate-group="${escapeHtml(options.group)}" data-add-candidate-index="${index}">+ 加入行程</button>`;
       }
+      const metaText = compactHotel ? renderHotelMeta(item, options) : renderPoiMeta(item, options);
       return `
         <div class="mini-item${compactHotel ? " mini-item--hotel" : ""}${isSelectedHotel ? " selected-card" : ""}">
           <div class="mini-item-head">
@@ -930,7 +1068,7 @@ function renderNamedItems(items, limit = 6, options = {}) {
             ${actionHtml}
           </div>
           <span>${escapeHtml(item.address || (compactHotel ? "地址待核实" : item.description || "暂无补充信息"))}</span>
-          <small>${compactHotel ? renderHotelMeta(item, options) : renderPoiMeta(item, options)}</small>
+          ${metaText ? `<small>${metaText}</small>` : ""}
           ${!compactHotel && note ? `<em>${escapeHtml(note)}</em>` : ""}
         </div>
       `;
@@ -1031,8 +1169,9 @@ function renderPoiMeta(item = {}, options = {}) {
 function renderHotelMeta(item = {}, options = {}) {
   const meta = [];
   if (item.rating) meta.push(`评分 ${item.rating}`);
-  meta.push(hotelPriceSummary(item, options));
-  return escapeHtml(meta.filter(Boolean).join(" · ") || "价格待核实");
+  const priceText = hotelPriceSummary(item, options);
+  if (priceText) meta.push(priceText);
+  return escapeHtml(meta.filter(Boolean).join(" · "));
 }
 
 function hotelPriceSummary(item = {}, options = {}) {
@@ -1043,7 +1182,7 @@ function hotelPriceSummary(item = {}, options = {}) {
   if (["category_rule", "rule_fallback"].includes(item.cost_source)) {
     return `约 ${formatMoney(hotelReferencePrice(options.hotelLevel))}/晚`;
   }
-  return "价格待核实";
+  return "";
 }
 
 function priceConfidenceLabel(value) {
@@ -1155,6 +1294,13 @@ function normalizePlanData(data) {
   if (Array.isArray(intercity.options)) {
     intercity.options.forEach((option) => normalizeTransportOption(option, prefs));
   }
+  if (Array.isArray(data.hotels?.candidates)) {
+    data.hotels.candidates.forEach((hotel, idx) => {
+      if (hotel && !hotel.id) {
+        hotel.id = hotel.candidate_id || `hotel-${idx}`;
+      }
+    });
+  }
   if (!data.local_transport || typeof data.local_transport !== "object") {
     data.local_transport = { recommended_modes: [], notes: [], segments: [] };
   }
@@ -1177,7 +1323,7 @@ function renderTransportCards(intercity, prefs = {}, renderOptions = {}) {
             <div class="card-kicker">${isSelected ? "推荐主交通" : "备选方案"}</div>
             ${
               isSelected
-                ? `<span class="mini-badge selected">已选用</span>`
+                ? `<span class="mini-badge selected"><span class="badge-check" aria-hidden="true">✓</span>已选用</span>`
                 : `<button type="button" class="mini-action-btn" data-select-intercity-mode="${escapeHtml(option.mode)}">选为主交通</button>`
             }
           </div>
@@ -1472,44 +1618,236 @@ function placeSourceLabel(source, isRealPlace) {
   }[source] || (isRealPlace ? "真实地点" : "说明项");
 }
 
-function renderWeather(weather, advice = {}) {
-  const entries = Object.entries(weather || {});
-  const weatherRows = entries.length
-    ? entries
-    .map(
-      ([city, text]) => `
-        <div class="weather-row">
-          <strong>${escapeHtml(city)}</strong>
-          <span>${escapeHtml(text)}</span>
-        </div>
-      `,
-    )
-    .join("")
-    : `<div class="empty-state">暂无天气数据</div>`;
-  const adviceRows = [
-    ["防晒", advice.sun_protection],
-    ["穿衣", advice.clothing],
-    ["雨具", advice.umbrella],
-  ]
-    .filter(([, text]) => text)
-    .map(
-      ([label, text]) => `
-        <div class="advice-row">
-          <strong>${escapeHtml(label)}</strong>
-          <span>${escapeHtml(text)}</span>
-        </div>
-      `,
-    )
-    .join("");
-  return `${weatherRows}${adviceRows ? `<div class="advice-list">${adviceRows}</div>` : ""}`;
+function normalizeCityKey(city = "") {
+  return String(city || "").trim().replace(/(?:市|特别行政区|地区|盟|自治州)$/u, "");
 }
 
-function renderMap(mapData) {
-  const markers = mapData?.markers || [];
-  const fallbackPoints = mapData?.fallback_points || [];
-  const staticLimit = mapData?.static_marker_limit || 10;
-  const pointTone = (category = "") =>
-    ({
+function sortWeatherEntries(weather = {}, prefs = {}) {
+  const entries = Object.entries(weather || {}).filter(([, text]) => Boolean(String(text || "").trim()));
+  if (entries.length <= 1) return entries;
+  const destKey = normalizeCityKey(prefs?.destinationCity || "");
+  const originKey = normalizeCityKey(prefs?.originCity || "");
+  return [...entries].sort(([cityA], [cityB]) => {
+    const keyA = normalizeCityKey(cityA);
+    const keyB = normalizeCityKey(cityB);
+    const score = (k) => {
+      if (destKey && (k === destKey || k.includes(destKey) || destKey.includes(k))) return 0;
+      if (originKey && (k === originKey || k.includes(originKey) || originKey.includes(k))) return 2;
+      return 1;
+    };
+    return score(keyA) - score(keyB);
+  });
+}
+
+function parseWeatherEntry(city, rawText = "") {
+  const text = String(rawText || "").trim();
+  const dateMatch = text.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+  const dateLabel = dateMatch ? `${Number(dateMatch[2])}月${Number(dateMatch[3])}日` : "";
+  const tempMatch = text.match(/(-?\d+)\s*[~～\-—至到]\s*(-?\d+)\s*°?\s*C?/i);
+  const lowTemp = tempMatch ? Number(tempMatch[1]) : null;
+  const highTemp = tempMatch ? Number(tempMatch[2]) : null;
+  const dayMatch = text.match(/白天([^，。；;\s]+)/);
+  const nightMatch = text.match(/夜间([^，。；;\s]+)/);
+  const windMatch = text.match(/(?:白天|夜间)?([东南西北偏微]+风\s*[\d\-~～<>≤]+级|[东南西北]+风\s*\d+级|微风)/);
+
+  let condition = "";
+  if (dayMatch && nightMatch) {
+    condition = dayMatch[1] === nightMatch[1] ? dayMatch[1] : `${dayMatch[1]}转${nightMatch[1]}`;
+  } else if (dayMatch) {
+    condition = dayMatch[1];
+  } else {
+    const condMatch = text.match(/(雷阵雨|中到大雨|小到中雨|阵雨|暴雨|大雨|中雨|小雨|雨夹雪|大雪|中雪|小雪|晴间多云|多云|阴|晴|雾|霾)/);
+    condition = condMatch ? condMatch[1] : "天气晴好";
+  }
+
+  let theme = "partly";
+  if (/雪/.test(condition)) theme = "snowy";
+  else if (/雨/.test(condition)) theme = "rainy";
+  else if (/阴|雾|霾/.test(condition)) theme = "cloudy";
+  else if (/^晴$|晴转多云|晴间多云/.test(condition)) theme = condition === "晴" ? "sunny" : "partly";
+  else if (/晴/.test(condition)) theme = "sunny";
+
+  return {
+    city: String(city || "目的地"),
+    rawText: text,
+    dateLabel,
+    condition,
+    dayCondition: dayMatch ? dayMatch[1] : "",
+    nightCondition: nightMatch ? nightMatch[1] : "",
+    lowTemp,
+    highTemp,
+    wind: windMatch ? windMatch[1].replace(/\s+/g, " ") : "",
+    theme,
+  };
+}
+
+function renderWeatherIconSvg(theme = "partly", compact = false) {
+  const cls = `wx-icon wx-icon--${theme}${compact ? " wx-icon--sm" : ""}`;
+  if (theme === "sunny") {
+    return `
+      <span class="${cls}" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none">
+          <g class="wx-sun-rays" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+            <line x1="24" y1="5" x2="24" y2="10"/>
+            <line x1="24" y1="38" x2="24" y2="43"/>
+            <line x1="5" y1="24" x2="10" y2="24"/>
+            <line x1="38" y1="24" x2="43" y2="24"/>
+            <line x1="10.6" y1="10.6" x2="14.1" y2="14.1"/>
+            <line x1="33.9" y1="33.9" x2="37.4" y2="37.4"/>
+            <line x1="37.4" y1="10.6" x2="33.9" y2="14.1"/>
+            <line x1="14.1" y1="33.9" x2="10.6" y2="37.4"/>
+          </g>
+          <circle class="wx-sun-core" cx="24" cy="24" r="9.5" fill="currentColor"/>
+        </svg>
+      </span>
+    `;
+  }
+  if (theme === "rainy") {
+    return `
+      <span class="${cls}" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none">
+          <path class="wx-cloud" d="M14 29h20a7 7 0 0 0 1.4-13.86A10 10 0 0 0 16.2 13.5 7.5 7.5 0 0 0 14 29Z" fill="currentColor" opacity="0.9"/>
+          <line class="wx-drop wx-drop--1" x1="17" y1="33" x2="15" y2="39" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+          <line class="wx-drop wx-drop--2" x1="24" y1="34" x2="22" y2="41" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+          <line class="wx-drop wx-drop--3" x1="31" y1="33" x2="29" y2="39" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+      </span>
+    `;
+  }
+  if (theme === "cloudy" || theme === "snowy") {
+    return `
+      <span class="${cls}" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none">
+          <path class="wx-cloud-back" d="M21 25h15a6 6 0 0 0 1-11.9 8.5 8.5 0 0 0-16.3-1.2" fill="currentColor" opacity="0.45"/>
+          <path class="wx-cloud" d="M13 33h22a7 7 0 0 0 1.2-13.9A9.5 9.5 0 0 0 17.5 17a7.5 7.5 0 0 0-4.5 16Z" fill="currentColor"/>
+        </svg>
+      </span>
+    `;
+  }
+  // partly (晴转多云 / 晴间多云)
+  return `
+    <span class="${cls}" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none">
+        <g class="wx-sun-partly">
+          <circle cx="19" cy="18" r="7.5" fill="#f59e0b"/>
+          <g class="wx-sun-rays" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round">
+            <line x1="19" y1="6.5" x2="19" y2="9"/>
+            <line x1="7.5" y1="18" x2="10" y2="18"/>
+            <line x1="11" y1="10" x2="12.8" y2="11.8"/>
+            <line x1="27" y1="10" x2="25.2" y2="11.8"/>
+          </g>
+        </g>
+        <path class="wx-cloud" d="M16 34h18.5a6.5 6.5 0 0 0 1.1-12.9A8.5 8.5 0 0 0 19.3 19.5a6.8 6.8 0 0 0-3.3 14.5Z" fill="currentColor"/>
+      </svg>
+    </span>
+  `;
+}
+
+function renderWeather(weather, advice = {}, prefs = {}) {
+  const entries = sortWeatherEntries(weather, prefs);
+  const destKey = normalizeCityKey(prefs?.destinationCity || "");
+  const originKey = normalizeCityKey(prefs?.originCity || "");
+  const parsedList = entries.map(([city, text]) => {
+    const parsed = parseWeatherEntry(city, text);
+    const key = normalizeCityKey(city);
+    let role = "";
+    if (destKey && (key === destKey || key.includes(destKey) || destKey.includes(key))) role = "目的地";
+    else if (originKey && (key === originKey || key.includes(originKey) || originKey.includes(key))) role = "出发地";
+    return { ...parsed, role };
+  });
+
+  const cityCards = parsedList.length
+    ? parsedList
+        .map((item, idx) => {
+          const tempText =
+            item.lowTemp !== null && item.highTemp !== null
+              ? `${item.lowTemp}° / ${item.highTemp}°`
+              : "";
+          const subBits = [
+            item.dayCondition && item.nightCondition
+              ? `白天${item.dayCondition} · 夜间${item.nightCondition}`
+              : item.condition,
+            item.wind,
+            item.dateLabel,
+          ].filter(Boolean);
+          return `
+            <div class="wx-city-card wx-city-card--${item.theme}${idx === 0 ? " is-primary" : ""}" style="--wx-delay:${idx * 60}ms">
+              <div class="wx-city-left">
+                ${renderWeatherIconSvg(item.theme, true)}
+                <div class="wx-city-copy">
+                  <div class="wx-city-title">
+                    <strong>${escapeHtml(item.city)}</strong>
+                    ${item.role ? `<span class="wx-role-pill${item.role === "目的地" ? " is-dest" : ""}">${escapeHtml(item.role)}</span>` : ""}
+                  </div>
+                  <div class="wx-city-sub">${escapeHtml(subBits.join(" · ") || item.rawText)}</div>
+                </div>
+              </div>
+              ${tempText ? `<div class="wx-city-temp">${escapeHtml(tempText)}</div>` : ""}
+            </div>
+          `;
+        })
+        .join("")
+    : `<div class="empty-state">暂无天气数据</div>`;
+
+  let diffHint = "";
+  if (parsedList.length >= 2) {
+    const primary = parsedList[0];
+    const secondary = parsedList[1];
+    if (primary.lowTemp !== null && secondary.lowTemp !== null && primary.highTemp !== null && secondary.highTemp !== null) {
+      const avgDiff = Math.round(((primary.lowTemp + primary.highTemp) - (secondary.lowTemp + secondary.highTemp)) / 2);
+      if (Math.abs(avgDiff) >= 2) {
+        diffHint = `<div class="wx-diff-bar">温差提示：${escapeHtml(primary.city)}较${escapeHtml(secondary.city)}整体${avgDiff > 0 ? `偏暖约 ${avgDiff}°C` : `偏凉约 ${Math.abs(avgDiff)}°C`}，注意增减衣物</div>`;
+      }
+    }
+  }
+
+  const adviceMeta = [
+    { key: "clothing", label: "穿衣指南", icon: "👕", text: advice.clothing },
+    { key: "sun_protection", label: "防晒建议", icon: "☀️", text: advice.sun_protection },
+    { key: "umbrella", label: "雨具提示", icon: "☂️", text: advice.umbrella },
+  ].filter((item) => item.text);
+
+  const adviceGrid = adviceMeta.length
+    ? `
+      <div class="wx-advice-grid">
+        ${adviceMeta
+          .map(
+            (item, idx) => `
+              <div class="wx-advice-item" data-wx-advice="${item.key}" style="--wx-delay:${(parsedList.length + idx) * 55}ms">
+                <span class="wx-advice-ico" aria-hidden="true">${item.icon}</span>
+                <div class="wx-advice-body">
+                  <strong>${escapeHtml(item.label)}</strong>
+                  <p>${escapeHtml(item.text)}</p>
+                </div>
+              </div>
+            `,
+          )
+          .join("")}
+      </div>
+    `
+    : "";
+
+  return `<div class="wx-detail-stack">${cityCards}${diffHint}${adviceGrid}</div>`;
+}
+
+function destroyInteractiveMap() {
+  if (!activeInteractiveMap) return;
+  try {
+    if (activeInteractiveMap.resizeObserver) {
+      activeInteractiveMap.resizeObserver.disconnect();
+    }
+    if (activeInteractiveMap.map) {
+      activeInteractiveMap.map.remove();
+    }
+  } catch (err) {
+    // 忽略卸载过程中的 Leaflet 清理异常
+  }
+  activeInteractiveMap = null;
+}
+
+function mapPointTone(category = "") {
+  return (
+    {
       activity: "activity",
       attraction: "activity",
       food: "food",
@@ -1518,65 +1856,335 @@ function renderMap(mapData) {
       lodging: "hotel",
       transfer: "transport",
       transport: "transport",
-    }[String(category).toLowerCase()] || "activity");
-  const sourceLabels = {
-    amap_poi: "高德 POI",
-    hotel_poi: "酒店 POI",
-    transport_hub: "交通枢纽",
-    city_center: "城市中心",
-    hotel_area: "住宿区域",
-    derived: "邻近点位",
-    missing: "未定位",
-  };
+    }[String(category).toLowerCase()] || "activity"
+  );
+}
+
+function mapSourceLabel(source = "") {
+  return (
+    {
+      amap_poi: "高德 POI",
+      hotel_poi: "酒店 POI",
+      transport_hub: "交通枢纽",
+      city_center: "城市中心",
+      hotel_area: "住宿区域",
+      derived: "邻近点位",
+      missing: "未定位",
+    }[source] || "位置参考"
+  );
+}
+
+function validMapMarkers(mapData) {
+  return (mapData?.markers || []).filter(
+    (m) =>
+      Number.isFinite(Number(m?.lng)) &&
+      Number.isFinite(Number(m?.lat)) &&
+      Number(m.lng) >= -180 &&
+      Number(m.lng) <= 180 &&
+      Number(m.lat) >= -90 &&
+      Number(m.lat) <= 90,
+  );
+}
+
+function renderMap(mapData) {
+  const markers = mapData?.markers || [];
+  const geoMarkers = validMapMarkers(mapData);
+  const fallbackPoints = mapData?.fallback_points || [];
+  const canUseInteractive = Boolean(window.L && geoMarkers.length > 0);
+  const dayNumbers = Array.from(
+    new Set(
+      geoMarkers
+        .map((m) => Number(m.day))
+        .filter((d) => Number.isFinite(d) && d > 0),
+    ),
+  ).sort((a, b) => a - b);
+
   const pointRows = markers.length
-    ? markers.map((marker) => ({
-        label: marker.label,
+    ? markers.map((marker, idx) => ({
+        index: idx,
+        label: marker.label || String(idx + 1),
         title: marker.title,
-        tone: pointTone(marker.category || marker.place_source),
-        meta: `第 ${marker.day || "-"} 天 · ${marker.time || ""} · ${sourceLabels[marker.location_source] || "位置参考"}`,
+        day: Number(marker.day) || 0,
+        hasCoords: Number.isFinite(Number(marker?.lng)) && Number.isFinite(Number(marker?.lat)),
+        tone: mapPointTone(marker.category || marker.place_source),
+        meta: `第 ${marker.day || "-"} 天 · ${marker.time || ""} · ${mapSourceLabel(marker.location_source)}`,
       }))
     : fallbackPoints.map((title, index) => ({
+        index,
         label: String(index + 1),
         title,
+        day: 0,
+        hasCoords: false,
         tone: "activity",
         meta: "暂无坐标，按候选点展示",
       }));
+
   const markerRows = pointRows
     .map(
       (point) => `
-        <div class="map-point map-point--${point.tone}">
+        <button
+          type="button"
+          class="map-point map-point--${point.tone}${point.hasCoords ? " is-clickable" : ""}"
+          ${point.hasCoords ? `data-map-focus-index="${point.index}"` : ""}
+        >
           <span aria-hidden="true">${escapeHtml(point.label)}</span>
           <strong>${escapeHtml(point.title)}</strong>
           <em>${escapeHtml(point.meta)}</em>
-        </div>
-      `,
-    )
-    .join("");
-  const previewRows = pointRows
-    .map(
-      (point) => `
-        <span class="map-chip map-chip--${point.tone}" title="${escapeHtml(point.meta)}">
-          <b>${escapeHtml(point.label)}</b>${escapeHtml(point.title)}
-        </span>
+        </button>
       `,
     )
     .join("");
 
+  const previewRows = pointRows
+    .map(
+      (point) => `
+        <button
+          type="button"
+          class="map-chip map-chip--${point.tone}${point.hasCoords ? " is-clickable" : ""}"
+          title="${escapeHtml(point.meta)}${point.hasCoords ? "（点击在地图中定位）" : ""}"
+          data-map-day="${point.day}"
+          ${point.hasCoords ? `data-map-focus-index="${point.index}"` : ""}
+        >
+          <b>${escapeHtml(point.label)}</b><span>${escapeHtml(point.title)}</span>
+        </button>
+      `,
+    )
+    .join("");
+
+  const dayFilterBar =
+    canUseInteractive && dayNumbers.length > 0
+      ? `
+        <div class="map-toolbar" role="toolbar" aria-label="地图视图控制">
+          <div class="map-day-pills">
+            <button type="button" class="map-day-pill active" data-map-filter-day="all">全部 (${geoMarkers.length})</button>
+            ${dayNumbers
+              .map((d) => {
+                const cnt = geoMarkers.filter((m) => Number(m.day) === d).length;
+                return `<button type="button" class="map-day-pill" data-map-filter-day="${d}">第 ${d} 天 (${cnt})</button>`;
+              })
+              .join("")}
+          </div>
+          <button type="button" class="map-fit-btn" data-map-action="fit-all" title="重置视野，显示全部标点">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 3h6v6" />
+              <path d="M9 21H3v-6" />
+              <path d="m21 3-7 7" />
+              <path d="m3 21 7-7" />
+            </svg>
+            <span>全景</span>
+          </button>
+        </div>
+      `
+      : "";
+
+  const frameContent = canUseInteractive
+    ? `<div id="interactiveMapCanvas" class="interactive-map-canvas" aria-label="可交互行程地图"></div>`
+    : mapData?.image_url
+      ? `<img src="${escapeHtml(mapData.image_url)}" alt="高德景点地图" loading="lazy" />`
+      : `<div class="map-placeholder">地图暂不可用</div>`;
+
+  const noteText = canUseInteractive
+    ? "支持滚轮缩放与拖拽平移；点击下方任意标点可快速定位，或按天筛选查看当天动线。"
+    : `${(mapData?.notes || [])[0] || "地图点位来自高德 POI 参考坐标。"}`;
+
   return `
-    <div class="map-frame">
-      ${
-        mapData?.image_url
-          ? `<img src="${escapeHtml(mapData.image_url)}" alt="高德景点地图" loading="lazy" />`
-          : `<div class="map-placeholder">地图暂不可用</div>`
-        }
+    ${dayFilterBar}
+    <div class="map-frame${canUseInteractive ? " map-frame--interactive" : ""}">
+      ${frameContent}
     </div>
     <div class="map-chip-list">${previewRows || `<div class="empty-state">暂无地图点位</div>`}</div>
     <details class="map-points-drawer">
-      <summary>查看全部点位</summary>
+      <summary>查看全部点位（${pointRows.length} 个）</summary>
       <div class="map-point-list">${markerRows || `<div class="empty-state">暂无地图点位</div>`}</div>
     </details>
-    <p class="map-note">${escapeHtml((mapData?.notes || [])[0] || "地图点位来自高德 POI 参考坐标。")}${markers.length > staticLimit ? ` 静态图显示前 ${escapeHtml(staticLimit)} 个点，完整点位见下方列表。` : ""}</p>
+    <p class="map-note">${escapeHtml(noteText)}</p>
   `;
+}
+
+function renderInteractiveMapLayer(dayFilter = "all", options = {}) {
+  if (!activeInteractiveMap || !window.L) return;
+  const state = activeInteractiveMap;
+  const L = window.L;
+  const targetDay = dayFilter === "all" ? "all" : Number(dayFilter);
+  state.activeDay = targetDay;
+
+  state.markersLayer.clearLayers();
+  state.routeLayer.clearLayers();
+  state.markerByIndex.clear();
+
+  const visible = state.allMarkers.filter(
+    (entry) => targetDay === "all" || Number(entry.marker.day) === targetDay,
+  );
+
+  // 更新顶部按天筛选按钮与下方 chip 提示态
+  planResult.querySelectorAll("[data-map-filter-day]").forEach((btn) => {
+    const val = btn.dataset.mapFilterDay === "all" ? "all" : Number(btn.dataset.mapFilterDay);
+    btn.classList.toggle("active", val === targetDay);
+  });
+  planResult.querySelectorAll(".map-chip[data-map-day]").forEach((chip) => {
+    const chipDay = Number(chip.dataset.mapDay);
+    chip.classList.toggle("is-dimmed", targetDay !== "all" && chipDay > 0 && chipDay !== targetDay);
+  });
+
+  if (!visible.length) return;
+
+  // 绘制按顺序串联的平滑路线虚线
+  const latLngs = visible.map((entry) => [Number(entry.marker.lat), Number(entry.marker.lng)]);
+  if (latLngs.length >= 2) {
+    L.polyline(latLngs, {
+      color: "#0b7285",
+      weight: 3.2,
+      opacity: 0.72,
+      dashArray: "7 7",
+      lineCap: "round",
+      lineJoin: "round",
+    }).addTo(state.routeLayer);
+  }
+
+  // 绘制自定义编号气泡标点
+  visible.forEach((entry) => {
+    const m = entry.marker;
+    const tone = mapPointTone(m.category || m.place_source);
+    const labelText = escapeHtml(m.label || String(entry.index + 1));
+    const icon = L.divIcon({
+      className: "tm-map-pin-wrap",
+      html: `<div class="tm-map-pin tm-map-pin--${tone}" data-pin-index="${entry.index}"><span>${labelText}</span></div>`,
+      iconSize: [30, 30],
+      iconAnchor: [15, 15],
+      popupAnchor: [0, -18],
+    });
+    const popupHtml = `
+      <div class="tm-map-popup">
+        <div class="tm-map-popup-head">
+          <span class="tm-map-popup-badge tm-map-popup-badge--${tone}">${labelText}</span>
+          <strong>${escapeHtml(m.title || "未命名地点")}</strong>
+        </div>
+        <div class="tm-map-popup-meta">第 ${escapeHtml(m.day || "-")} 天 · ${escapeHtml(m.time || "行程节点")}</div>
+        <div class="tm-map-popup-src">${escapeHtml(mapSourceLabel(m.location_source))}</div>
+      </div>
+    `;
+    const leafletMarker = L.marker([Number(m.lat), Number(m.lng)], { icon })
+      .bindPopup(popupHtml, { className: "tm-leaflet-popup", maxWidth: 260 })
+      .addTo(state.markersLayer);
+
+    leafletMarker.on("click", () => {
+      highlightMapSelection(entry.index);
+    });
+    state.markerByIndex.set(entry.index, leafletMarker);
+  });
+
+  if (options.skipFit) return;
+  if (latLngs.length === 1) {
+    state.map.setView(latLngs[0], 15, { animate: Boolean(options.animate) });
+  } else {
+    const bounds = L.latLngBounds(latLngs);
+    if (options.animate) {
+      state.map.flyToBounds(bounds, { padding: [44, 44], maxZoom: 15, duration: 0.6 });
+    } else {
+      state.map.fitBounds(bounds, { padding: [44, 44], maxZoom: 15 });
+    }
+  }
+}
+
+function highlightMapSelection(index) {
+  if (!planResult) return;
+  planResult.querySelectorAll(".map-chip.is-active, .map-point.is-active").forEach((el) => {
+    el.classList.remove("is-active");
+  });
+  planResult.querySelectorAll(`[data-map-focus-index="${index}"]`).forEach((el) => {
+    el.classList.add("is-active");
+  });
+  planResult.querySelectorAll(".tm-map-pin.is-active").forEach((el) => {
+    el.classList.remove("is-active");
+  });
+  const activePin = planResult.querySelector(`.tm-map-pin[data-pin-index="${index}"]`);
+  if (activePin) {
+    activePin.classList.add("is-active");
+  }
+}
+
+function focusInteractiveMapMarker(index) {
+  if (!activeInteractiveMap) return;
+  const state = activeInteractiveMap;
+  const entry = state.allMarkers.find((item) => item.index === index);
+  if (!entry) return;
+
+  // 如果当前按天筛选屏蔽了该点，先切换到全部视图
+  if (state.activeDay !== "all" && Number(entry.marker.day) !== state.activeDay) {
+    renderInteractiveMapLayer("all", { skipFit: true });
+  }
+
+  const leafletMarker = state.markerByIndex.get(index);
+  if (!leafletMarker) return;
+  const latLng = [Number(entry.marker.lat), Number(entry.marker.lng)];
+  state.map.flyTo(latLng, Math.max(state.map.getZoom(), 14), { duration: 0.65 });
+  setTimeout(() => {
+    leafletMarker.openPopup();
+    highlightMapSelection(index);
+  }, 220);
+}
+
+function initInteractiveMap(mapData) {
+  destroyInteractiveMap();
+  const container = document.querySelector("#interactiveMapCanvas");
+  if (!container || !window.L) return;
+  const rawMarkers = mapData?.markers || [];
+  const allMarkers = rawMarkers
+    .map((marker, index) => ({ marker, index }))
+    .filter(
+      ({ marker }) =>
+        Number.isFinite(Number(marker?.lng)) &&
+        Number.isFinite(Number(marker?.lat)) &&
+        Number(marker.lng) >= -180 &&
+        Number(marker.lng) <= 180 &&
+        Number(marker.lat) >= -90 &&
+        Number(marker.lat) <= 90,
+    );
+  if (!allMarkers.length) return;
+
+  const L = window.L;
+  const map = L.map(container, {
+    zoomControl: true,
+    attributionControl: false,
+    scrollWheelZoom: true,
+    preferCanvas: false,
+  });
+
+  // 高德标准高清中文瓦片（GCJ-02 坐标系，与高德 POI 经纬度完全对齐零偏移）
+  L.tileLayer(
+    "https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=2&style=8&x={x}&y={y}&z={z}",
+    {
+      subdomains: ["1", "2", "3", "4"],
+      minZoom: 3,
+      maxZoom: 18,
+      crossOrigin: true,
+    },
+  ).addTo(map);
+
+  const routeLayer = L.layerGroup().addTo(map);
+  const markersLayer = L.layerGroup().addTo(map);
+  activeInteractiveMap = {
+    map,
+    routeLayer,
+    markersLayer,
+    markerByIndex: new Map(),
+    allMarkers,
+    activeDay: "all",
+    resizeObserver: null,
+  };
+
+  renderInteractiveMapLayer("all", { animate: false });
+
+  // 监听容器尺寸变化（如收起右侧追问栏、窗口缩放），自动重算瓦片视野
+  if (typeof ResizeObserver !== "undefined") {
+    const ro = new ResizeObserver(() => {
+      if (activeInteractiveMap?.map) {
+        activeInteractiveMap.map.invalidateSize({ pan: false });
+      }
+    });
+    ro.observe(container);
+    activeInteractiveMap.resizeObserver = ro;
+  }
 }
 
 function renderItineraryDays(days) {
@@ -1834,17 +2442,47 @@ function renderTimelineItem(item, dayIndex, itemIndex, count, totalDays = 1) {
         ${renderKnowledgeDetail(item)}
         <p class="activity-detail ${item.knowledge_detail ? "secondary" : ""}">${escapeHtml(displayDetail)}</p>
         <div class="activity-meta">
-          <span>交通：${escapeHtml(displayTransport)}</span>
-          <span>耗时：${escapeHtml(item.duration || "")}</span>
-          <span>${item.rating ? `评分 ${escapeHtml(item.rating)}` : "评分待补充"}</span>
-          <span>${escapeHtml(placeSourceLabel(item.place_source, item.is_real_place))}</span>
-          <span>${escapeHtml(formatPriceDisplay(item))}</span>
-          ${item.cost_note ? `<span>${escapeHtml(item.cost_note)}</span>` : ""}
-          ${item.validation_note ? `<span>${escapeHtml(item.validation_note)}</span>` : ""}
+          ${renderActivityMeta(item, displayTransport)}
         </div>
       </div>
     </article>
   `;
+}
+
+function formatCompactActivityPrice(item = {}) {
+  const source = item.cost_source || "";
+  const numericCost = Number(item.cost ?? item.cost_estimate);
+  if (source === "free_or_no_ticket_default" || numericCost === 0) {
+    return "免费";
+  }
+  const range = item.price_range;
+  if (range && Number(range.min) > 0 && Number(range.max) > Number(range.min)) {
+    return `约 ¥${Math.round(Number(range.min))}–¥${Math.round(Number(range.max))}`;
+  }
+  if (Number.isFinite(numericCost) && numericCost > 0) {
+    const prefix = item.category === "food" ? "人均 " : "约 ";
+    return `${prefix}¥${Math.round(numericCost)}`;
+  }
+  return "";
+}
+
+function renderActivityMeta(item = {}, displayTransport = "") {
+  const tags = [];
+  if (displayTransport) {
+    tags.push(`<span>交通：${escapeHtml(displayTransport)}</span>`);
+  }
+  if (item.duration) {
+    tags.push(`<span>耗时：${escapeHtml(item.duration)}</span>`);
+  }
+  if (item.rating) {
+    tags.push(`<span>评分 ${escapeHtml(item.rating)}</span>`);
+  }
+  const compactPrice = formatCompactActivityPrice(item);
+  if (compactPrice) {
+    const priceTooltip = [formatPriceDisplay(item), item.cost_note].filter(Boolean).join(" · ");
+    tags.push(`<span title="${escapeHtml(priceTooltip)}">${escapeHtml(compactPrice)}</span>`);
+  }
+  return tags.join("");
 }
 
 function renderSpotlightCards(items, kind = "activity", limit = 2, options = {}) {
@@ -1960,34 +2598,87 @@ function qualityReviewSummary(review = null) {
   return `总分 ${review.overall_score ?? "-"} · ${source}${review.repaired ? " · 已返工" : ""}`;
 }
 
-function weatherSummary(weather = {}) {
-  const entries = Object.entries(weather || {});
+function weatherSummary(weather = {}, prefs = {}) {
+  const entries = sortWeatherEntries(weather, prefs);
   if (!entries.length) return "暂无天气数据";
   const [city, text] = entries[0];
+  const parsed = parseWeatherEntry(city, text);
+  if (parsed.lowTemp !== null && parsed.highTemp !== null) {
+    return `${parsed.city} · ${parsed.condition} ${parsed.lowTemp}~${parsed.highTemp}°C`;
+  }
   return `${city} · ${String(text || "").slice(0, 24)}`;
 }
 
-function renderWeatherSignal(weather = {}, advice = {}) {
-  const entries = Object.entries(weather || {});
-  const [city, text] = entries[0] || ["目的地", "天气待查询"];
+function renderWeatherSignal(weather = {}, advice = {}, prefs = {}) {
+  const entries = sortWeatherEntries(weather, prefs);
+  const [city, text] = entries[0] || [prefs?.destinationCity || "目的地", "天气待查询"];
+  const primary = parseWeatherEntry(city, text);
   const adviceItems = [
-    ["穿衣", advice.clothing],
-    ["雨具", advice.umbrella],
-    ["防晒", advice.sun_protection],
-  ]
-    .filter(([, value]) => value)
-    .slice(0, 3);
+    { key: "clothing", icon: "👕", label: "穿衣", value: advice.clothing },
+    { key: "umbrella", icon: "☂️", label: "雨具", value: advice.umbrella },
+    { key: "sun_protection", icon: "☀️", label: "防晒", value: advice.sun_protection },
+  ].filter((item) => item.value);
+
+  const hasTemp = primary.lowTemp !== null && primary.highTemp !== null;
+  const barStart = hasTemp ? Math.max(4, Math.min(68, Math.round(((primary.lowTemp + 5) / 45) * 100))) : 24;
+  const barEnd = hasTemp ? Math.max(barStart + 16, Math.min(96, Math.round(((primary.highTemp + 5) / 45) * 100))) : 76;
+
   return `
-    <div class="weather-signal-value" title="${escapeHtml(String(text || "天气待查询"))}">${escapeHtml(String(text || "天气待查询"))}</div>
-    <div class="weather-signal-city">${escapeHtml(city)} · 行程期间天气参考</div>
-    <div class="signal-tags">
-      ${adviceItems.length ? adviceItems.map(([label, value]) => `<span title="${escapeHtml(value)}">${escapeHtml(label)}</span>`).join("") : `<span>建议出发前复核</span>`}
+    <div class="wx-hero wx-hero--${primary.theme}">
+      <div class="wx-hero-main">
+        ${renderWeatherIconSvg(primary.theme, false)}
+        <div class="wx-hero-readout">
+          <div class="wx-hero-top">
+            <span class="wx-city-pill">${escapeHtml(primary.city)}</span>
+            ${primary.dateLabel ? `<span class="wx-date-pill">${escapeHtml(primary.dateLabel)}</span>` : ""}
+          </div>
+          ${
+            hasTemp
+              ? `<div class="wx-temp-range"><strong>${primary.lowTemp}°</strong><span>~</span><strong>${primary.highTemp}°C</strong></div>`
+              : `<div class="wx-temp-fallback">${escapeHtml(primary.condition || primary.rawText)}</div>`
+          }
+          <div class="wx-cond-line">
+            <span>${escapeHtml(primary.condition)}</span>
+            ${primary.wind ? `<span class="wx-dot">·</span><span>${escapeHtml(primary.wind)}</span>` : ""}
+          </div>
+        </div>
+      </div>
+      ${
+        hasTemp
+          ? `
+            <div class="wx-temp-track" aria-hidden="true">
+              <span class="wx-temp-edge">${primary.lowTemp}°</span>
+              <div class="wx-temp-bar">
+                <i style="--wx-start:${barStart}%;--wx-width:${Math.max(14, barEnd - barStart)}%"></i>
+              </div>
+              <span class="wx-temp-edge">${primary.highTemp}°</span>
+            </div>
+          `
+          : ""
+      }
     </div>
+    ${
+      adviceItems.length
+        ? `
+          <div class="wx-quick-chips">
+            ${adviceItems
+              .map(
+                (item) => `
+                  <button type="button" class="wx-quick-chip" data-wx-chip="${item.key}" title="${escapeHtml(item.value)}">
+                    <span aria-hidden="true">${item.icon}</span>
+                    <span>${escapeHtml(item.label)}</span>
+                  </button>
+                `,
+              )
+              .join("")}
+          </div>
+        `
+        : ""
+    }
     <details class="inline-details weather-details">
       <summary>查看详细天气与穿衣</summary>
-      <div class="weather-detail-list">${renderWeather(weather, advice)}</div>
+      <div class="weather-detail-list">${renderWeather(weather, advice, prefs)}</div>
     </details>
-    <p class="card-footnote">天气为行程参考，出发前请再次确认。</p>
   `;
 }
 
@@ -2006,11 +2697,15 @@ function renderFeaturedHotel(hotels = {}, hotelArea = "") {
     `;
   }
   const title = featured.name || featured.title || "酒店候选";
+  const metaHtml = renderHotelMeta(featured, { kind: "hotel", compact: true });
   return `
     <div class="hotel-featured">
-      <strong>${escapeHtml(title)}</strong>
+      <div class="hotel-featured-head">
+        <strong>${escapeHtml(title)}</strong>
+        ${hotels.selected_id ? `<span class="mini-badge selected"><span class="badge-check" aria-hidden="true">✓</span>当前入住</span>` : ""}
+      </div>
       <span>${escapeHtml(featured.address || hotelArea || "高德酒店 POI 参考")}</span>
-      <small>${renderHotelMeta(featured, { kind: "hotel", compact: true })}</small>
+      ${metaHtml ? `<small>${metaHtml}</small>` : ""}
     </div>
   `;
 }
@@ -2048,18 +2743,26 @@ function renderPlanResult(data, options = {}) {
       </div>
     </details>
   `;
+  const versionBadge =
+    Number(data.version) > 1 ? ` · v${escapeHtml(data.version)} 已按追问更新` : "";
+  const currentPace = prefs.preferenceProfile?.pace || "标准";
+  const targetBudgetLabel = prefs.budget
+    ? `目标预算 ¥${Number(prefs.budget).toLocaleString("zh-CN")}`
+    : "";
   planResult.hidden = false;
   setPlannedMode(true);
   planResult.innerHTML = `
     <div class="workbench-page travel-board">
       <section id="overviewSection" class="overview-hero">
         <div class="hero-main">
-          <div class="hero-kicker"><span class="hero-status-dot"></span>规划完成 · ${escapeHtml(planningMode)}</div>
+          <div class="hero-kicker"><span class="hero-status-dot"></span>规划完成 · ${escapeHtml(planningMode)}${versionBadge}</div>
           <h3>${escapeHtml(prefs.destinationCity || "")}旅行计划</h3>
           <p class="hero-description">路线、地点、天气与预算已经整理好，接下来只需要按你的节奏出发。</p>
           <div class="hero-meta">
             <span>${escapeHtml(prefs.startDate || "日期待定")} 出发</span>
             <span>${escapeHtml(prefs.days || "-")} 天 · ${escapeHtml(prefs.travelers || "-")} 人</span>
+            <span>${escapeHtml(currentPace)}节奏</span>
+            ${targetBudgetLabel ? `<span>${escapeHtml(targetBudgetLabel)}</span>` : ""}
             <span>${escapeHtml(recommendedMode || "主交通待定")}</span>
           </div>
         </div>
@@ -2077,29 +2780,28 @@ function renderPlanResult(data, options = {}) {
       <section id="routeOptionsSection" class="route-options-panel" aria-labelledby="routeComparisonTitle">
         <div class="route-options-head">
           <div>
-            <span class="route-options-kicker">ROUTE OPTIONS</span>
+            <span class="route-options-kicker">跨城方案对比</span>
             <strong id="routeComparisonTitle">路线对比</strong>
           </div>
-          <small>选择本次行程的主交通方式</small>
+          <small>点击卡片即可切换主交通方式</small>
         </div>
         <div class="route-grid route-grid--hero">${renderTransportCards(data.intercity_transport, prefs, { compact: true })}</div>
       </section>
 
       <section class="signal-grid" aria-label="旅行摘要">
-        <article id="hotelSection" class="signal-card signal-card--stay">
-          <div class="signal-card-head"><span class="signal-eyebrow">住宿策略</span><span class="signal-icon" aria-hidden="true">⌂</span></div>
-          <strong class="signal-card-title">${escapeHtml(hotelArea || "按片区筛选酒店")}</strong>
-          ${renderFeaturedHotel(hotels, hotelArea)}
-          <details class="inline-details">
-            <summary>查看匹配候选</summary>
-            <div class="mini-list">${renderNamedItems(hotels.candidates, 4, { kind: "hotel", hotelLevel: prefs.hotelLevel, compact: true })}</div>
+        <article class="signal-card signal-card--route">
+          <div class="signal-card-head"><span class="signal-eyebrow">路线体检</span><span class="signal-icon" aria-hidden="true">↗</span></div>
+          <div class="route-score-line"><strong data-countup-int="${escapeHtml(qualityScore)}">${escapeHtml(qualityScore)}</strong><span>/ 100</span><small>${escapeHtml(routeSource)}</small></div>
+          <div class="signal-tags"><span>推荐：${escapeHtml(recommendedMode || "主交通待定")}</span><span>低摩擦衔接</span></div>
+          <details class="inline-details route-health-details">
+            <summary>查看路线体检详情</summary>
+            <div class="route-health-details-body">${routeSupport}</div>
           </details>
-          <p class="card-footnote">酒店位置为高德 POI 参考；价格为参考区间，实际房价和房态以酒店平台实时信息为准。</p>
         </article>
 
         <article id="budgetSection" class="signal-card signal-card--budget">
           <div class="signal-card-head"><span class="signal-eyebrow">预算大盘</span><span class="signal-icon" aria-hidden="true">¥</span></div>
-          <div class="signal-money">${formatMoney(data.budget?.total)}</div>
+          <div class="signal-money" data-countup-money="${escapeHtml(data.budget?.total ?? "")}">${formatMoney(data.budget?.total)}</div>
           <div class="signal-status">${escapeHtml(expectedSpendLabel(data.budget || {}))}</div>
           <div class="budget-spark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
           <details class="inline-details budget-details">
@@ -2107,29 +2809,26 @@ function renderPlanResult(data, options = {}) {
             <div class="budget-breakdown">${renderBudget(data.budget || {}, { compact: true, showTotal: false, showAdvice: false, showSources: false })}</div>
           </details>
           ${renderBudgetAdjustments(data.budget_adjustments)}
-          <p class="signal-note">${escapeHtml(budgetBreakdownSummary(data.budget || {}))}</p>
-          <p class="card-footnote">预计金额会随购票、订房和现场消费变化。</p>
         </article>
 
         <article id="weatherSection" class="signal-card signal-card--weather">
           <div class="signal-card-head"><span class="signal-eyebrow">天气与穿衣</span><span class="signal-icon" aria-hidden="true">☼</span></div>
-          ${renderWeatherSignal(data.weather, data.weather_advice)}
+          ${renderWeatherSignal(data.weather, data.weather_advice, prefs)}
         </article>
 
-        <article class="signal-card signal-card--route">
-          <div class="signal-card-head"><span class="signal-eyebrow">路线体检</span><span class="signal-icon" aria-hidden="true">↗</span></div>
-          <div class="route-score-line"><strong>${escapeHtml(qualityScore)}</strong><span>/ 100</span><small>${escapeHtml(routeSource)}</small></div>
-          <p class="signal-card-title">${escapeHtml(qualityReviewSummary(data.quality_review))}</p>
-          <div class="signal-tags"><span>推荐：${escapeHtml(recommendedMode || "主交通待定")}</span><span>低摩擦衔接</span></div>
-          <details class="inline-details route-health-details">
-            <summary>查看路线体检详情</summary>
-            <div class="route-health-details-body">${routeSupport}</div>
+        <article id="hotelSection" class="signal-card signal-card--stay">
+          <div class="signal-card-head"><span class="signal-eyebrow">住宿策略</span><span class="signal-icon" aria-hidden="true">⌂</span></div>
+          <strong class="signal-card-title">${escapeHtml(hotelArea || "按片区筛选酒店")}</strong>
+          ${renderFeaturedHotel(hotels, hotelArea)}
+          <details class="inline-details hotel-candidates-details">
+            <summary>查看匹配候选</summary>
+            <div class="mini-list">${renderNamedItems(hotels.candidates, 4, { kind: "hotel", hotelLevel: prefs.hotelLevel, compact: true })}</div>
           </details>
         </article>
       </section>
 
       <section id="mapSection" class="result-card map-card map-card--wide">
-        <div class="section-heading-row compact-heading"><div><div class="section-kicker">MAP VIEW</div><div class="section-title">地图视图</div></div><span class="section-caption">按行程顺序</span></div>
+        <div class="section-heading-row compact-heading"><div><div class="section-kicker">行程点位总览</div><div class="section-title">地图视图</div></div><span class="section-caption">按行程顺序串联</span></div>
         ${renderMap(data.map || {})}
       </section>
 
@@ -2137,7 +2836,7 @@ function renderPlanResult(data, options = {}) {
         <section id="daysSection" class="result-card day-section">
           <div class="section-heading-row">
             <div>
-              <div class="section-kicker">DAY BY DAY</div>
+              <div class="section-kicker">按日动线编排</div>
               <div class="section-title">每日行程</div>
             </div>
             ${
@@ -2152,18 +2851,87 @@ function renderPlanResult(data, options = {}) {
 
         <aside class="support-dock" aria-label="支持信息">
           <section id="poiSection" class="result-card recommendation-card">
-            <div class="section-heading-row compact-heading"><div><div class="section-kicker">LOCAL PICKS</div><div class="section-title">精选推荐</div></div><span class="section-caption">景点与餐饮</span></div>
+            <div class="section-heading-row compact-heading"><div><div class="section-kicker">高德高分候选</div><div class="section-title">精选推荐</div></div><span class="section-caption">景点与餐饮</span></div>
             ${poiSupport}
           </section>
           <section id="ragSection" class="result-card rag-card">
-            <div class="section-heading-row compact-heading"><div><div class="section-kicker">RAG KNOWLEDGE</div><div class="section-title">攻略知识参考</div></div><span class="section-caption">动线与避坑</span></div>
+            <div class="section-heading-row compact-heading"><div><div class="section-kicker">混合检索攻略</div><div class="section-title">攻略知识参考</div></div><span class="section-caption">动线与避坑</span></div>
             ${renderRagReferences(data.rag_references, data.rag_meta)}
           </section>
         </aside>
       </div>
     </div>
   `;
+  initInteractiveMap(data.map || {});
+  enhanceRenderedResult({ animate: !options.preserveScroll });
   if (!options.preserveScroll) scrollWorkspaceToTop();
+}
+
+function animateCountUp(node, targetNum, formatter) {
+  if (!node || !Number.isFinite(targetNum) || targetNum <= 0) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const duration = 520;
+  const start = performance.now();
+  const tick = (now) => {
+    const progress = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const current = Math.round(targetNum * eased);
+    node.textContent = formatter(current);
+    if (progress < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+function observeResultSections() {
+  if (sectionScrollObserver) {
+    sectionScrollObserver.disconnect();
+    sectionScrollObserver = null;
+  }
+  if (!("IntersectionObserver" in window)) return;
+  const targets = Array.from(navLinks)
+    .map((btn) => document.getElementById(btn.dataset.scrollTarget))
+    .filter(Boolean);
+  if (!targets.length) return;
+  sectionScrollObserver = new IntersectionObserver(
+    (entries) => {
+      const visible = entries
+        .filter((e) => e.isIntersecting)
+        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      if (!visible.length) return;
+      const activeId = visible[0].target.id;
+      navLinks.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.scrollTarget === activeId);
+      });
+    },
+    { rootMargin: "-15% 0px -65% 0px", threshold: 0.05 },
+  );
+  targets.forEach((el) => sectionScrollObserver.observe(el));
+}
+
+function enhanceRenderedResult(options = {}) {
+  observeResultSections();
+  if (!options.animate) return;
+  const blocks = planResult.querySelectorAll(
+    ".overview-hero, .route-options-panel, .signal-card, .map-card, .day-card, .recommendation-card, .rag-card",
+  );
+  blocks.forEach((el, idx) => {
+    el.classList.add("stagger-item");
+    el.style.setProperty("--stagger-delay", `${Math.min(idx * 45, 360)}ms`);
+  });
+  const moneyNode = planResult.querySelector("[data-countup-money]");
+  if (moneyNode) {
+    const val = Number(moneyNode.dataset.countupMoney);
+    if (Number.isFinite(val) && val > 0) {
+      animateCountUp(moneyNode, val, (n) => `¥${n.toLocaleString("zh-CN")}`);
+    }
+  }
+  const scoreNode = planResult.querySelector("[data-countup-int]");
+  if (scoreNode) {
+    const val = Number(scoreNode.dataset.countupInt);
+    if (Number.isFinite(val) && val > 0) {
+      animateCountUp(scoreNode, val, (n) => String(n));
+    }
+  }
 }
 
 function renderCurrentPlanFromState(options = {}) {
@@ -2183,7 +2951,12 @@ function renderCurrentPlanFromState(options = {}) {
 }
 
 function renderSavedHomeState() {
-  appShell.classList.remove("has-plan", "show-inputs");
+  isPlanningActive = false;
+  appShell.classList.remove("has-plan", "show-inputs", "mobile-followup-open");
+  if (homeStage) homeStage.hidden = false;
+  if (workbenchGrid) workbenchGrid.hidden = true;
+  if (mainTabsBar) mainTabsBar.hidden = true;
+  if (planSkeleton) planSkeleton.hidden = true;
   resultNavPanel.hidden = true;
   if (inputPanels) inputPanels.hidden = false;
   if (backHomeButton) backHomeButton.hidden = true;
@@ -2191,21 +2964,11 @@ function renderSavedHomeState() {
   if (exportDropdown) exportDropdown.hidden = true;
   if (exportMenu) exportMenu.hidden = true;
   if (modifyPanel) modifyPanel.open = false;
+  if (savedSessionBanner) savedSessionBanner.hidden = !currentPlanData;
+  syncFollowupVisibility();
   activeTabName = "result";
-  planResult.hidden = false;
-  markdownResult.hidden = true;
-  planResult.innerHTML = `
-    <div class="empty-result">
-      <strong>上次行程已保存</strong>
-      <p>当前规划结果、方案原文、追问记录和手动编辑已经保存在本机浏览器。返回首页不会清空记录，继续查看即可回到完成页。</p>
-      <div>
-        <button class="ghost-button" type="button" data-session-action="restore-plan">继续查看行程</button>
-      </div>
-    </div>
-  `;
-  markdownResult.innerHTML = `<div class="empty-result"><strong>方案原文已保存</strong><p>继续查看行程后，可以切换到“方案原文”标签查看 Markdown 版本。</p></div>`;
-  setActiveTab("result", { skipSave: true });
   saveSessionSnapshot();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function restoreSessionSnapshot() {
@@ -2656,6 +3419,52 @@ function renumberItineraryDays(data) {
   }
 }
 
+function animatePlanMutationFeedback(feedback) {
+  if (!feedback || !planResult) return;
+  const flashElement = (el, className, shouldScroll = false) => {
+    if (!el) return;
+    el.classList.remove("is-just-added", "is-just-dropped", "is-just-updated", "is-just-selected");
+    void el.offsetWidth;
+    el.classList.add(className);
+    if (shouldScroll) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    setTimeout(() => el.classList.remove(className), 1300);
+  };
+
+  requestAnimationFrame(() => {
+    if (feedback.type === "added" || feedback.type === "dropped" || feedback.type === "updated") {
+      const selector = `.activity-card[data-day-index="${feedback.dayIndex}"][data-item-index="${feedback.itemIndex}"]`;
+      const cls =
+        feedback.type === "added"
+          ? "is-just-added"
+          : feedback.type === "dropped"
+            ? "is-just-dropped"
+            : "is-just-updated";
+      flashElement(planResult.querySelector(selector), cls, Boolean(feedback.scrollIntoView));
+    } else if (feedback.type === "day-added") {
+      const dayEl = planResult.querySelector(`.day-card[data-day-card="${feedback.dayIndex}"]`);
+      flashElement(dayEl, "is-just-added", Boolean(feedback.scrollIntoView));
+    } else if (feedback.type === "hotel") {
+      const hotelDetails = planResult.querySelector("#hotelSection .hotel-candidates-details");
+      if (hotelDetails && feedback.keepDetailsOpen) {
+        hotelDetails.open = true;
+      }
+      const featuredEl = planResult.querySelector("#hotelSection .hotel-featured");
+      const hotelEl = planResult.querySelector("#hotelSection .selected-card");
+      const budgetEl = planResult.querySelector("#budgetSection .signal-money");
+      flashElement(featuredEl, "is-just-selected", false);
+      flashElement(hotelEl, "is-just-selected", false);
+      if (budgetEl) flashElement(budgetEl, "is-value-pulsed", false);
+    } else if (feedback.type === "route") {
+      const routeEl = planResult.querySelector("#routeOptionsSection .route-card.selected");
+      const budgetEl = planResult.querySelector("#budgetSection .signal-money");
+      flashElement(routeEl, "is-just-selected", false);
+      if (budgetEl) flashElement(budgetEl, "is-value-pulsed", false);
+    }
+  });
+}
+
 function finalizeManualPlanMutation(options = {}) {
   if (!currentPlanData) return;
   if (!options.skipRebuild) {
@@ -2674,6 +3483,9 @@ function finalizeManualPlanMutation(options = {}) {
   renderMarkdownResult(currentMarkdown);
   renderPlanResult(currentPlanData, { preserveScroll: true });
   saveSessionSnapshot();
+  if (options.feedback) {
+    animatePlanMutationFeedback(options.feedback);
+  }
 }
 
 function buildItemFromPoiCandidate(poi, dayNumber, slotText, categoryOverride = "") {
@@ -2737,7 +3549,15 @@ function addNewItineraryDay() {
     items: [],
   });
   editingCardKey = null;
-  finalizeManualPlanMutation({ recalcHotel: true });
+  finalizeManualPlanMutation({
+    recalcHotel: true,
+    feedback: {
+      type: "day-added",
+      dayIndex: nextNumber - 1,
+      scrollIntoView: true,
+      toast: `已新增第 ${nextNumber} 天行程`,
+    },
+  });
 }
 
 function deleteItineraryDay(dayIndex) {
@@ -2747,7 +3567,10 @@ function deleteItineraryDay(dayIndex) {
   pushUndoSnapshot();
   days.splice(dayIndex, 1);
   editingCardKey = null;
-  finalizeManualPlanMutation({ recalcHotel: true });
+  finalizeManualPlanMutation({
+    recalcHotel: true,
+    feedback: { toast: `已删除第 ${dayIndex + 1} 天行程`, toastType: "info" },
+  });
 }
 
 function moveItemBetweenDays(fromDayIndex, fromItemIndex, toDayIndex, toItemIndex = null) {
@@ -2769,7 +3592,14 @@ function moveItemBetweenDays(fromDayIndex, fromItemIndex, toDayIndex, toItemInde
   targetDay.items.splice(insertAt, 0, moved);
   rememberLearnedHints(["不去太远景点"]);
   editingCardKey = null;
-  finalizeManualPlanMutation();
+  finalizeManualPlanMutation({
+    feedback: {
+      type: "dropped",
+      dayIndex: toDayIndex,
+      itemIndex: insertAt,
+      toast: fromDayIndex === toDayIndex ? "已调整行程顺序" : `已移动到第 ${toDayIndex + 1} 天`,
+    },
+  });
 }
 
 function saveInlineItemEdit(form) {
@@ -2814,7 +3644,14 @@ function saveInlineItemEdit(form) {
   }
 
   editingCardKey = null;
-  finalizeManualPlanMutation();
+  finalizeManualPlanMutation({
+    feedback: {
+      type: "updated",
+      dayIndex,
+      itemIndex,
+      toast: "已保存行程修改",
+    },
+  });
 }
 
 function selectHotelCandidate(index) {
@@ -2829,15 +3666,22 @@ function selectHotelCandidate(index) {
 
   const firstDayItems = currentPlanData.itinerary_days?.[0]?.items || [];
   const hotelItem = firstDayItems.find((item) => item.place_source === "hotel_poi" || item.category === "hotel");
+  const hotelDetailsWasOpen = Boolean(
+    planResult.querySelector("#hotelSection .hotel-candidates-details")?.open,
+  );
   if (hotelItem) {
     hotelItem.title = `抵达后前往住宿：${chosen.name}`;
     hotelItem.location = chosen.name;
     hotelItem.address = chosen.address || "";
     hotelItem.poi_id = chosen.id || "";
+    hotelItem.photo_url = chosen.photo_url || hotelItem.photo_url || "";
     hotelItem.location_point = normalizeClientPoint(chosen.location) || hotelItem.location_point;
     hotelItem.validation_note = "已按用户选定的入住酒店同步更新。";
   }
-  finalizeManualPlanMutation({ recalcHotel: true });
+  finalizeManualPlanMutation({
+    recalcHotel: true,
+    feedback: { type: "hotel", keepDetailsOpen: hotelDetailsWasOpen },
+  });
 }
 
 function selectIntercityMode(mode) {
@@ -2846,7 +3690,10 @@ function selectIntercityMode(mode) {
   pushUndoSnapshot();
   if (!currentPlanData.intercity_transport) currentPlanData.intercity_transport = { recommended: mode, options: [] };
   currentPlanData.intercity_transport.recommended = mode;
-  finalizeManualPlanMutation({ recalcIntercity: true });
+  finalizeManualPlanMutation({
+    recalcIntercity: true,
+    feedback: { type: "route" },
+  });
 }
 
 function addCandidateFromRightPanel(group, index) {
@@ -2867,7 +3714,15 @@ function addCandidateFromRightPanel(group, index) {
   targetDay.items.push(newItem);
   editMode = true;
   if (editPlanButton) editPlanButton.textContent = "完成编辑";
-  finalizeManualPlanMutation();
+  finalizeManualPlanMutation({
+    feedback: {
+      type: "added",
+      dayIndex: targetDayIndex,
+      itemIndex: targetDay.items.length - 1,
+      scrollIntoView: true,
+      toast: `已将「${candidate.name || "地点"}」加入第 ${targetDay.day} 天`,
+    },
+  });
 }
 
 function applyActivityEdit(card, action) {
@@ -2879,8 +3734,18 @@ function applyActivityEdit(card, action) {
 
   if (action === "edit-inline") {
     const key = `${dayIndex}:${itemIndex}`;
-    editingCardKey = editingCardKey === key ? null : key;
+    const opening = editingCardKey !== key;
+    editingCardKey = opening ? key : null;
     renderPlanResult(currentPlanData, { preserveScroll: true });
+    if (opening) {
+      requestAnimationFrame(() => {
+        const editorCard = planResult.querySelector(
+          `.activity-card[data-day-index="${dayIndex}"][data-item-index="${itemIndex}"]`,
+        );
+        editorCard?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        editorCard?.querySelector('input[name="title"]')?.focus();
+      });
+    }
     return;
   }
   if (action === "cancel-inline-edit") {
@@ -2893,23 +3758,43 @@ function applyActivityEdit(card, action) {
     return;
   }
 
-  pushUndoSnapshot();
   if (action === "delete") {
-    day.items.splice(itemIndex, 1);
-    rememberLearnedHints(["别太赶"]);
-    editingCardKey = null;
-  } else if (action === "move-up" && itemIndex > 0) {
+    card.classList.add("is-removing");
+    setTimeout(() => {
+      pushUndoSnapshot();
+      day.items.splice(itemIndex, 1);
+      rememberLearnedHints(["别太赶"]);
+      editingCardKey = null;
+      normalizeDayItemTimes(day);
+      finalizeManualPlanMutation({
+        feedback: { toast: "已删除该行程节点", toastType: "info" },
+      });
+    }, 220);
+    return;
+  }
+
+  pushUndoSnapshot();
+  let movedToIndex = itemIndex;
+  if (action === "move-up" && itemIndex > 0) {
     [day.items[itemIndex - 1], day.items[itemIndex]] = [day.items[itemIndex], day.items[itemIndex - 1]];
+    movedToIndex = itemIndex - 1;
     rememberLearnedHints(["不去太远景点"]);
     editingCardKey = null;
   } else if (action === "move-down" && itemIndex < day.items.length - 1) {
     [day.items[itemIndex + 1], day.items[itemIndex]] = [day.items[itemIndex], day.items[itemIndex + 1]];
+    movedToIndex = itemIndex + 1;
     rememberLearnedHints(["不去太远景点"]);
     editingCardKey = null;
   }
 
   normalizeDayItemTimes(day);
-  finalizeManualPlanMutation();
+  finalizeManualPlanMutation({
+    feedback: {
+      type: "dropped",
+      dayIndex,
+      itemIndex: movedToIndex,
+    },
+  });
 }
 
 function buildMarkdownFromPlan(data) {
@@ -3049,11 +3934,10 @@ async function sendMessage(message, options = {}) {
     },
   );
   followupSendButton.disabled = true;
-  if (planButton) {
-    planButton.disabled = true;
-    planButton.textContent = "处理中...";
+  setPlanButtonLoading(true, "处理中...");
+  if (options.showProgress) {
+    startPlanningProgress({ preserveCurrentPlan: Boolean(currentPlanData), useSimulatedTimer: true });
   }
-  if (options.showProgress) startPlanningProgress();
   const setBubble = (html) => {
     pending.querySelector(".bubble").classList.remove("typing");
     pending.querySelector(".bubble").innerHTML = html;
@@ -3133,10 +4017,7 @@ async function sendMessage(message, options = {}) {
     if (options.showProgress) failPlanningProgress();
   } finally {
     followupSendButton.disabled = false;
-    if (planButton) {
-      planButton.disabled = false;
-      planButton.textContent = "开始规划";
-    }
+    setPlanButtonLoading(false);
     saveSessionSnapshot();
     scrollFollowupToBottom();
     refreshQuotaStatus();
@@ -3225,10 +4106,15 @@ function consumePlanEvents(taskId) {
         try {
           const data = JSON.parse(evt.data || "{}");
           if (type === "step_start") {
-            const stage = stageForStep(data.step);
-            progressIndex = stage;
-            renderProgressSteps(stage);
-            setProgress(Math.min(92, 8 + stage * 12), planningStages[stage]);
+            const rawStage = stageForStep(data.step);
+            const nextStage = Math.max(progressIndex, rawStage);
+            if (nextStage > progressIndex) {
+              progressIndex = nextStage;
+              renderProgressSteps(progressIndex);
+            }
+            const targetPercent = Math.min(94, 10 + progressIndex * 11);
+            setProgress(targetPercent, planningStages[progressIndex]);
+            startStageCreepTimer(progressIndex);
           }
         } catch (parseError) {
           /* 忽略坏事件，等待下一个 */
@@ -3293,9 +4179,11 @@ async function sendPlanAsync(payload) {
   }
   const submitData = await submit.json();
   saveActiveTask({ taskId: submitData.task_id, requestId });
-  progressIndex = 0;
-  renderProgressSteps(0);
-  setProgress(8, planningStages[0]);
+  stopProgressTimers();
+  progressIndex = Math.max(progressIndex, 0);
+  renderProgressSteps(progressIndex);
+  setProgress(Math.max(8, progressPercentValue), planningStages[progressIndex]);
+  startStageCreepTimer(progressIndex);
   await consumePlanEvents(submitData.task_id);
   const plan = await fetchTaskPlan(submitData.task_id);
   clearActiveTask();
@@ -3323,23 +4211,25 @@ async function sendPlanSync(payload) {
 }
 
 async function sendPlan(payload) {
-  const message = buildTripPrompt();
-  appendMessage("user", message);
-  const pending = appendMessage("assistant", "正在生成结构化行程，完成后会显示在主结果页。", {
-    typing: true,
-  });
+  followupMessages = [];
+  renderEmptyFollowupState();
   followupSendButton.disabled = true;
-  if (planButton) {
-    planButton.disabled = true;
-    planButton.textContent = "规划中...";
-  }
-  startPlanningProgress();
+  setPlanButtonLoading(true, "规划中...");
+  startPlanningProgress({
+    preserveCurrentPlan: false,
+    useSimulatedTimer: !window.EventSource,
+  });
 
   try {
     let data;
     if (window.EventSource) {
       const outcome = await sendPlanAsync(payload);
-      data = outcome === "fallback" ? await sendPlanSync(payload) : outcome;
+      if (outcome === "fallback") {
+        startSimulatedProgressTimer();
+        data = await sendPlanSync(payload);
+      } else {
+        data = outcome;
+      }
     } else {
       data = await sendPlanSync(payload);
     }
@@ -3349,33 +4239,29 @@ async function sendPlan(payload) {
     editMode = false;
     clearEditHistory();
     if (editPlanButton) editPlanButton.textContent = "编辑行程";
+    completePlanningProgress();
+    planningProgress.hidden = true;
     renderPlanResult(currentPlanData);
     renderMarkdownResult(currentMarkdown);
     setActiveTab("result", { skipSave: true });
-    const doneMessage =
-      "已生成结构化行程，可在右侧继续追问或调整。需要查看完整文本时，切换左侧“方案原文”标签。";
-    pending.querySelector(".bubble").classList.remove("typing");
-    pending.querySelector(".bubble").innerHTML = renderMarkdown(doneMessage);
-    recordFollowupMessage("assistant", doneMessage, { skipSave: true });
     setTrace(data.trace, { skipSave: true });
-    completePlanningProgress();
-    planningProgress.hidden = true;
+    showToast("专属旅行计划已生成", "success");
     saveSessionSnapshot();
     scrollWorkspaceToTop();
   } catch (error) {
     const failureMessage = `请求失败：${error.message}`;
-    pending.querySelector(".bubble").classList.remove("typing");
-    pending.querySelector(".bubble").innerHTML = renderMarkdown(failureMessage);
-    recordFollowupMessage("assistant", failureMessage, { skipSave: true });
+    appendMessage("assistant", failureMessage, { skipSave: true });
     setTrace([], { skipSave: true });
     failPlanningProgress();
+    if (window.innerWidth <= 1180 && appShell) {
+      appShell.classList.add("mobile-followup-open");
+      syncFollowupVisibility();
+    }
+    showToast(failureMessage, "error");
     saveSessionSnapshot();
   } finally {
     followupSendButton.disabled = false;
-    if (planButton) {
-      planButton.disabled = false;
-      planButton.textContent = "开始规划";
-    }
+    setPlanButtonLoading(false);
     refreshQuotaStatus();
   }
 }
@@ -3386,11 +4272,8 @@ async function restoreActiveTask() {
   if (!active || !active.taskId || !window.EventSource) return;
   planningProgress.hidden = false;
   followupSendButton.disabled = true;
-  if (planButton) {
-    planButton.disabled = true;
-    planButton.textContent = "规划中...";
-  }
-  startPlanningProgress();
+  setPlanButtonLoading(true, "规划中...");
+  startPlanningProgress({ preserveCurrentPlan: false, useSimulatedTimer: false });
   try {
     await consumePlanEvents(active.taskId);
     const plan = await fetchTaskPlan(active.taskId);
@@ -3399,12 +4282,12 @@ async function restoreActiveTask() {
     currentMarkdown = plan.markdown || buildMarkdownFromPlan(currentPlanData);
     budgetAdjusted = false;
     editMode = false;
+    completePlanningProgress();
+    planningProgress.hidden = true;
     renderPlanResult(currentPlanData);
     renderMarkdownResult(currentMarkdown);
     setActiveTab("result", { skipSave: true });
     setTrace(plan.trace || [], { skipSave: true });
-    completePlanningProgress();
-    planningProgress.hidden = true;
     saveSessionSnapshot();
   } catch (error) {
     clearActiveTask();
@@ -3412,10 +4295,7 @@ async function restoreActiveTask() {
     appendMessage("assistant", `恢复进行中的规划失败：${error.message}`, { skipSave: true });
   } finally {
     followupSendButton.disabled = false;
-    if (planButton) {
-      planButton.disabled = false;
-      planButton.textContent = "开始规划";
-    }
+    setPlanButtonLoading(false);
     refreshQuotaStatus();
   }
 }
@@ -3453,13 +4333,14 @@ tripForm.addEventListener("change", updateSelectionSummary);
 
 resetButton.addEventListener("click", async () => {
   await fetch("/api/reset", { method: "POST" });
-  clearInterval(progressTimer);
+  stopProgressTimers();
   if (activeEventSource) {
     activeEventSource.close();
     activeEventSource = null;
   }
   clearActiveTask();
   planningProgress.hidden = true;
+  planningProgress.classList.remove("is-running", "is-failed");
   currentPlanData = null;
   currentMarkdown = "";
   followupMessages = [];
@@ -3471,20 +4352,16 @@ resetButton.addEventListener("click", async () => {
   clearSessionSnapshot();
   renderEmptyResult();
   setActiveTab("result", { skipSave: true });
-  setProgress(0, "准备开始");
-  followupLog.innerHTML = "";
-  appendMessage(
-    "assistant",
-    "会话已清空。可以重新填写左侧表单生成行程，或在这里继续追问。",
-    { persist: false },
-  );
+  setProgress(0, "准备开始", { force: true });
+  renderEmptyFollowupState();
   setTrace([], { skipSave: true });
 });
 
 if (backHomeButton) {
   backHomeButton.addEventListener("click", () => {
-    clearInterval(progressTimer);
+    stopProgressTimers();
     planningProgress.hidden = true;
+    planningProgress.classList.remove("is-running", "is-failed");
     renderSavedHomeState();
   });
 }
@@ -3698,22 +4575,35 @@ function commitPickedItem(newItem) {
   day.items = day.items || [];
 
   pushUndoSnapshot();
-  if (pickerContext.mode === "replace" && pickerContext.itemIndex !== null && day.items[pickerContext.itemIndex]) {
+  const isReplace =
+    pickerContext.mode === "replace" && pickerContext.itemIndex !== null && day.items[pickerContext.itemIndex];
+  let affectedItemIndex = day.items.length;
+  if (isReplace) {
     const oldItem = day.items[pickerContext.itemIndex];
     const customTime = String(pickerTargetTime?.value || "").trim();
     newItem.time = customTime || oldItem.time || timeSlotForIndex(pickerContext.itemIndex);
     newItem.custom_time = !isDefaultTimeSlot(newItem.time);
     day.items.splice(pickerContext.itemIndex, 1, newItem);
+    affectedItemIndex = pickerContext.itemIndex;
   } else {
     const customTime = String(pickerTargetTime?.value || "").trim();
     newItem.time = customTime || timeSlotForIndex(day.items.length);
     newItem.custom_time = Boolean(customTime && !isDefaultTimeSlot(customTime));
     day.items.push(newItem);
+    affectedItemIndex = day.items.length - 1;
   }
 
   editingCardKey = null;
   closeModalById("placePickerModal");
-  finalizeManualPlanMutation();
+  finalizeManualPlanMutation({
+    feedback: {
+      type: isReplace ? "updated" : "added",
+      dayIndex: targetDayIndex,
+      itemIndex: affectedItemIndex,
+      scrollIntoView: !isReplace,
+      toast: isReplace ? "已替换当前行程节点" : `已添加到第 ${day.day} 天行程`,
+    },
+  });
 }
 
 if (editPlanButton) {
@@ -3723,6 +4613,7 @@ if (editPlanButton) {
     if (!editMode) editingCardKey = null;
     editPlanButton.textContent = editMode ? "完成编辑" : "编辑行程";
     renderPlanResult(currentPlanData, { preserveScroll: true });
+    showToast(editMode ? "已进入行程编辑模式，可拖拽排序或点击修改" : "已退出编辑模式", "info");
     saveSessionSnapshot();
   });
 }
@@ -3771,6 +4662,44 @@ planResult.addEventListener("click", (event) => {
   const sessionButton = event.target.closest("[data-session-action]");
   if (sessionButton?.dataset.sessionAction === "restore-plan") {
     renderCurrentPlanFromState();
+    return;
+  }
+
+  const mapFilterBtn = event.target.closest("[data-map-filter-day]");
+  if (mapFilterBtn) {
+    renderInteractiveMapLayer(mapFilterBtn.dataset.mapFilterDay, { animate: true });
+    return;
+  }
+
+  const mapActionBtn = event.target.closest("[data-map-action]");
+  if (mapActionBtn) {
+    if (mapActionBtn.dataset.mapAction === "fit-all" && activeInteractiveMap) {
+      renderInteractiveMapLayer(activeInteractiveMap.activeDay || "all", { animate: true });
+    }
+    return;
+  }
+
+  const mapFocusBtn = event.target.closest("[data-map-focus-index]");
+  if (mapFocusBtn) {
+    focusInteractiveMapMarker(Number(mapFocusBtn.dataset.mapFocusIndex));
+    return;
+  }
+
+  const wxChipBtn = event.target.closest("[data-wx-chip]");
+  if (wxChipBtn) {
+    const key = wxChipBtn.dataset.wxChip;
+    const weatherCard = wxChipBtn.closest("#weatherSection");
+    const details = weatherCard?.querySelector(".weather-details");
+    if (details) {
+      details.open = true;
+      const targetRow = details.querySelector(`[data-wx-advice="${key}"]`);
+      if (targetRow) {
+        targetRow.classList.remove("is-wx-highlighted");
+        void targetRow.offsetWidth;
+        targetRow.classList.add("is-wx-highlighted");
+        setTimeout(() => targetRow.classList.remove("is-wx-highlighted"), 1300);
+      }
+    }
     return;
   }
 
@@ -3870,6 +4799,7 @@ planResult.addEventListener("dragstart", (event) => {
     itemIndex: Number(card.dataset.itemIndex),
   };
   card.classList.add("dragging");
+  planResult.classList.add("is-dragging-active");
   if (event.dataTransfer) {
     event.dataTransfer.effectAllowed = "move";
     event.dataTransfer.setData("text/plain", JSON.stringify(dragSource));
@@ -3878,6 +4808,7 @@ planResult.addEventListener("dragstart", (event) => {
 
 planResult.addEventListener("dragend", () => {
   dragSource = null;
+  planResult.classList.remove("is-dragging-active");
   planResult.querySelectorAll(".dragging, .drag-over").forEach((el) => {
     el.classList.remove("dragging", "drag-over");
   });
@@ -3903,6 +4834,7 @@ planResult.addEventListener("drop", (event) => {
   event.preventDefault();
   const source = dragSource;
   dragSource = null;
+  planResult.classList.remove("is-dragging-active");
   planResult.querySelectorAll(".dragging, .drag-over").forEach((el) => {
     el.classList.remove("dragging", "drag-over");
   });
@@ -4223,14 +5155,276 @@ if (navCollapseButton) {
 if (modifyPanel) {
   modifyPanel.addEventListener("toggle", () => {
     appShell.classList.toggle("show-inputs", modifyPanel.open);
-    if (inputPanels && appShell.classList.contains("has-plan")) {
-      inputPanels.hidden = !modifyPanel.open;
+  });
+}
+
+/* ===========================
+ * 分步向导、效率控件、明暗主题与微交互模块
+ * =========================== */
+
+const WIZARD_NEXT_LABELS = ["下一步：细调偏好 →", "下一步：交通与住宿 →", ""];
+
+function setWizardStep(stepIndex) {
+  const total = wizardPanes.length || 3;
+  currentWizardStep = Math.max(0, Math.min(Number(stepIndex) || 0, total - 1));
+  wizardPanes.forEach((pane, idx) => {
+    pane.classList.toggle("is-active", idx === currentWizardStep);
+  });
+  wizardStepTabs.forEach((tab, idx) => {
+    const active = idx === currentWizardStep;
+    tab.classList.toggle("is-active", active);
+    tab.classList.toggle("is-completed", idx < currentWizardStep);
+    tab.setAttribute("aria-selected", String(active));
+  });
+  if (wizardStepNum) wizardStepNum.textContent = String(currentWizardStep + 1);
+  if (wizardProgressFill) {
+    wizardProgressFill.style.width = `${((currentWizardStep + 1) / total) * 100}%`;
+  }
+  if (wizardPrevBtn) wizardPrevBtn.hidden = currentWizardStep === 0;
+  if (wizardNextBtn) {
+    wizardNextBtn.hidden = currentWizardStep >= total - 1;
+    if (WIZARD_NEXT_LABELS[currentWizardStep]) {
+      wizardNextBtn.textContent = WIZARD_NEXT_LABELS[currentWizardStep];
+    }
+  }
+}
+
+function updateWizardHints() {
+  const dateVal = document.querySelector("#travelDate")?.value;
+  if (dateHintBadge && dateVal) {
+    const parts = dateVal.split("-").map(Number);
+    if (parts.length === 3) {
+      const target = new Date(parts[0], parts[1] - 1, parts[2]);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffDays = Math.round((target - today) / 86400000);
+      const weekNames = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+      const week = weekNames[target.getDay()] || "";
+      let rel = dateVal;
+      if (diffDays === 0) rel = "今天出发";
+      else if (diffDays === 1) rel = "明天出发";
+      else if (diffDays === 2) rel = "后天出发";
+      else if (diffDays > 2 && diffDays <= 60) rel = `${diffDays} 天后`;
+      dateHintBadge.textContent = `${rel} · ${week}`;
+    }
+  }
+
+  const budgetVal = Number(document.querySelector("#budget")?.value || 0);
+  const daysVal = Math.max(1, Number(document.querySelector("#days")?.value || 1));
+  const travelersVal = Math.max(1, Number(document.querySelector("#travelers")?.value || 1));
+  if (budgetPerDayHint) {
+    if (budgetVal > 0) {
+      const perPersonDay = Math.round(budgetVal / daysVal / travelersVal);
+      budgetPerDayHint.textContent = `日均约 ¥${perPersonDay.toLocaleString("zh-CN")} / 人`;
+    } else {
+      budgetPerDayHint.textContent = "按需灵活估算";
+    }
+  }
+  document.querySelectorAll("[data-budget-preset]").forEach((btn) => {
+    btn.classList.toggle("is-selected", Number(btn.dataset.budgetPreset) === budgetVal);
+  });
+}
+
+wizardStepTabs.forEach((tab) => {
+  tab.addEventListener("click", () => setWizardStep(Number(tab.dataset.wizardStep)));
+});
+
+if (wizardPrevBtn) {
+  wizardPrevBtn.addEventListener("click", () => setWizardStep(currentWizardStep - 1));
+}
+if (wizardNextBtn) {
+  wizardNextBtn.addEventListener("click", () => setWizardStep(currentWizardStep + 1));
+}
+
+if (swapCitiesButton) {
+  swapCitiesButton.addEventListener("click", () => {
+    const originInput = document.querySelector("#originCity");
+    const destInput = document.querySelector("#destinationCity");
+    if (!originInput || !destInput) return;
+    const tmp = originInput.value;
+    originInput.value = destInput.value;
+    destInput.value = tmp;
+    swapCitiesButton.classList.add("is-swapping");
+    setTimeout(() => swapCitiesButton.classList.remove("is-swapping"), 360);
+    updateSelectionSummary();
+    showToast(`已互换为：${originInput.value || "出发地"} → ${destInput.value || "目的地"}`, "info");
+  });
+}
+
+if (tripForm) {
+  tripForm.addEventListener("input", updateWizardHints);
+  tripForm.addEventListener("change", updateWizardHints);
+  tripForm.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      tripForm.requestSubmit();
     }
   });
 }
 
+// 全局点击委托：效率胶囊、恢复上次行程、水波纹点击动效
+document.addEventListener("click", (event) => {
+  const restoreBtn = event.target.closest('[data-session-action="restore-plan"]');
+  if (restoreBtn && currentPlanData) {
+    renderCurrentPlanFromState();
+    return;
+  }
+
+  const quickCityBtn = event.target.closest("[data-quick-city]");
+  if (quickCityBtn) {
+    const destInput = document.querySelector("#destinationCity");
+    if (destInput) {
+      destInput.value = quickCityBtn.dataset.quickCity;
+      updateSelectionSummary();
+      updateWizardHints();
+    }
+    return;
+  }
+
+  const stepperBtn = event.target.closest("[data-step-target]");
+  if (stepperBtn) {
+    const input = document.getElementById(stepperBtn.dataset.stepTarget);
+    if (input) {
+      const delta = Number(stepperBtn.dataset.stepDelta || 0);
+      const min = Number(input.min || 1);
+      const max = Number(input.max || 99);
+      const next = Math.max(min, Math.min(max, (Number(input.value) || min) + delta));
+      input.value = String(next);
+      updateSelectionSummary();
+      updateWizardHints();
+    }
+    return;
+  }
+
+  const budgetBtn = event.target.closest("[data-budget-preset]");
+  if (budgetBtn) {
+    const budgetInput = document.querySelector("#budget");
+    if (budgetInput) {
+      budgetInput.value = budgetBtn.dataset.budgetPreset;
+      updateSelectionSummary();
+      updateWizardHints();
+    }
+    return;
+  }
+
+  const chipBtn = event.target.closest("[data-freetext-chip]");
+  if (chipBtn) {
+    const area = document.querySelector("#freeText");
+    const phrase = chipBtn.dataset.freetextChip || "";
+    if (area && phrase) {
+      const cur = area.value.trim();
+      if (!cur.includes(phrase)) {
+        area.value = cur ? `${cur}；${phrase}` : phrase;
+        chipBtn.classList.add("is-selected");
+      }
+      updateSelectionSummary();
+    }
+    return;
+  }
+
+  // 点击水波纹特效
+  const rippleHost = event.target.closest(
+    ".primary-button, .ghost-button, .wizard-step-tab, .preset-card, .tab-button, .nav-link, .prompt-chip",
+  );
+  if (
+    rippleHost &&
+    !rippleHost.disabled &&
+    !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+  ) {
+    const rect = rippleHost.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      const size = Math.max(rect.width, rect.height);
+      const span = document.createElement("span");
+      span.className = "tm-ripple";
+      span.style.width = `${size}px`;
+      span.style.height = `${size}px`;
+      span.style.left = `${(event.clientX || rect.left + rect.width / 2) - rect.left - size / 2}px`;
+      span.style.top = `${(event.clientY || rect.top + rect.height / 2) - rect.top - size / 2}px`;
+      rippleHost.appendChild(span);
+      setTimeout(() => span.remove(), 620);
+    }
+  }
+});
+
+// 明暗主题切换
+if (themeToggleButton) {
+  themeToggleButton.addEventListener("click", () => {
+    const root = document.documentElement;
+    const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try {
+      localStorage.setItem(themeStorageKey, next);
+    } catch (err) {
+      /* ignore */
+    }
+  });
+}
+
+// 品牌点击与修改条件返回首页向导
+if (brandHomeTrigger) {
+  brandHomeTrigger.addEventListener("click", () => {
+    if (currentPlanData) renderSavedHomeState();
+  });
+}
+if (reopenWizardButton) {
+  reopenWizardButton.addEventListener("click", () => {
+    renderSavedHomeState();
+  });
+}
+
+// 右侧常驻追问侧栏与移动端抽屉联动
+try {
+  followupCollapsed = localStorage.getItem(followupCollapsedKey) === "1";
+} catch (err) {
+  followupCollapsed = false;
+}
+
+if (collapseFollowupButton) {
+  collapseFollowupButton.addEventListener("click", () => {
+    if (window.innerWidth <= 1180) {
+      appShell?.classList.remove("mobile-followup-open");
+    } else {
+      followupCollapsed = true;
+      try {
+        localStorage.setItem(followupCollapsedKey, "1");
+      } catch (err) {
+        /* ignore */
+      }
+    }
+    syncFollowupVisibility();
+  });
+}
+
+if (floatingFollowupBtn) {
+  floatingFollowupBtn.addEventListener("click", () => {
+    if (window.innerWidth <= 1180) {
+      appShell?.classList.add("mobile-followup-open");
+    } else {
+      followupCollapsed = false;
+      try {
+        localStorage.setItem(followupCollapsedKey, "0");
+      } catch (err) {
+        /* ignore */
+      }
+    }
+    syncFollowupVisibility();
+    setTimeout(() => followupInput?.focus(), 120);
+  });
+}
+
+if (followupBackdrop) {
+  followupBackdrop.addEventListener("click", () => {
+    appShell?.classList.remove("mobile-followup-open");
+    syncFollowupVisibility();
+  });
+}
+
+window.addEventListener("resize", syncFollowupVisibility);
+
 setupDefaultDate();
+setWizardStep(0);
 updateSelectionSummary();
+updateWizardHints();
 if (!restoreSessionSnapshot()) {
   renderEmptyResult();
 }

@@ -3,286 +3,739 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TravelMind</title>
+    <title>TravelMind · 智慧旅行规划台</title>
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="/static/styles.css?v=phase52" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("travelmind:theme:v1");
+          var prefersDark =
+            window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var theme = saved === "dark" || (!saved && prefersDark) ? "dark" : "light";
+          document.documentElement.setAttribute("data-theme", theme);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css?v=1.9.4" />
+    <link rel="stylesheet" href="/static/styles.css?v=phase54-ui1" />
   </head>
   <body class="travelmind-v2">
+    <div class="ambient-backdrop" aria-hidden="true">
+      <div class="ambient-orb ambient-orb--cyan"></div>
+      <div class="ambient-orb ambient-orb--amber"></div>
+      <div class="ambient-grid"></div>
+    </div>
+
     <div class="app-shell">
-      <aside class="sidebar planner-rail">
-        <div class="brand">
+      <header class="topbar glass-panel">
+        <div class="topbar-brand" id="brandHomeTrigger" role="button" tabindex="0" title="返回首页">
           <div class="brand-mark" aria-hidden="true">TM</div>
-          <div>
-            <div class="brand-kicker">SMART TRAVEL DESK</div>
+          <div class="brand-copy">
+            <div class="eyebrow">智慧旅行规划工作台</div>
             <h1>TravelMind</h1>
-            <p>Integrated vibe: itinerary, social picks, map</p>
           </div>
         </div>
 
-        <section id="resultNavPanel" class="result-nav-panel glass-panel" hidden>
-          <div class="result-nav-head">
-            <div class="panel-title">行程目录</div>
-            <button id="navCollapseButton" class="nav-collapse-button" type="button" aria-expanded="true" aria-controls="resultNavPanel" aria-label="收起行程目录" title="收起行程目录">
-              <span aria-hidden="true">‹</span>
-            </button>
-          </div>
-          <div class="nav-stack">
-            <button class="nav-link active" type="button" data-scroll-target="overviewSection">行程概览</button>
-            <button class="nav-link" type="button" data-scroll-target="daysSection">每日行程</button>
-            <button class="nav-link" type="button" data-scroll-target="mapSection">地图视图</button>
-            <button class="nav-link" type="button" data-scroll-target="poiSection">推荐候选</button>
-            <button class="nav-link" type="button" data-scroll-target="ragSection">攻略知识</button>
-            <button class="nav-link" type="button" data-scroll-target="hotelSection">住宿匹配</button>
-            <button class="nav-link" type="button" data-scroll-target="weatherSection">天气建议</button>
-            <button class="nav-link" type="button" data-scroll-target="budgetSection">预算评估</button>
-          </div>
-          <details class="modify-panel">
-            <summary>修改条件</summary>
-            <p>调整偏好后重新规划。</p>
-          </details>
-        </section>
-
-        <div id="inputPanels" class="input-panels">
-          <section class="planner-card glass-panel">
-            <div class="panel-heading">
-              <div>
-                <div class="panel-kicker">TRIP BUILDER · STEP 1</div>
-                <div class="panel-title">Plan A Trip</div>
-              </div>
-              <span class="planner-state">准备就绪</span>
+        <div class="top-actions">
+          <span id="quotaBadge" class="quota-badge" hidden></span>
+          <button id="backHomeButton" class="ghost-button" type="button" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+            <span>返回首页</span>
+          </button>
+          <button id="editPlanButton" class="ghost-button accent-ghost" type="button" hidden>编辑行程</button>
+          <div class="export-dropdown" hidden>
+            <button id="exportButton" class="ghost-button" type="button">导出行程</button>
+            <div id="exportMenu" class="export-menu" hidden>
+              <button type="button" data-export="markdown">导出 Markdown</button>
+              <button type="button" data-export="pdf">打印 / 保存 PDF</button>
             </div>
-            <p class="planner-intro">告诉我你的出发地、目的地和旅行偏好，我会把路线、天气、酒店与预算整理成一张可执行的旅行桌面。</p>
+          </div>
+          <button id="openRagModalButton" class="ghost-button" type="button">攻略知识库</button>
+          <button
+            id="themeToggleButton"
+            class="icon-button"
+            type="button"
+            title="切换明暗主题"
+            aria-label="切换明暗主题"
+          >
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+          <button id="resetButton" class="icon-button" title="清空当前会话" aria-label="清空当前会话" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 12a8 8 0 1 0 2.34-5.66M4 4v6h6" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- 首页 Hero + 三步向导舞台 -->
+      <section id="homeStage" class="home-stage">
+        <div id="heroBanner" class="hero-banner glass-panel">
+          <div class="hero-banner-main">
+            <div class="hero-pill">
+              <span class="hero-pill-dot"></span>
+              <span>多智能体协同 · 高德真实地理数据</span>
+            </div>
+            <h2 class="hero-headline">
+              把心之所向，<br />
+              <span>变成可即刻出发的旅程</span>
+            </h2>
+            <p class="hero-lead">
+              输入出发地、目的地与偏好，TravelMind 自动串联跨城交通、天气穿衣、真实景点美食、片区住宿与预算评估，支持自由拖拽编辑与对话微调。
+            </p>
+            <div class="hero-highlights" aria-label="核心能力">
+              <div class="hero-highlight-item">
+                <strong>真实地理底座</strong>
+                <span>高德 POI 坐标与多维路线对比</span>
+              </div>
+              <div class="hero-highlight-item">
+                <strong>30 城混合攻略库</strong>
+                <span>融合预约规则、片区动线与避坑经验</span>
+              </div>
+              <div class="hero-highlight-item">
+                <strong>自由可视化编排</strong>
+                <span>拖拽调序、跨天移动与增量追问</span>
+              </div>
+            </div>
+
+            <div id="savedSessionBanner" class="saved-session-banner" hidden>
+              <div class="saved-session-copy">
+                <strong>上次生成的旅行方案已保存在本机</strong>
+                <span id="savedSessionMeta">包含完整每日行程、追问记录与手动修改，随时可继续浏览。</span>
+              </div>
+              <button class="primary-button compact-btn" type="button" data-session-action="restore-plan">
+                <span>继续查看上次行程</span>
+                <span class="btn-shimmer" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="preset-showcase" aria-label="免额度精选示例">
+            <div class="preset-showcase-head">
+              <span class="section-kicker">精选方案 · 免额度秒开</span>
+              <small>零等待预览完整行程桌面与自由编辑</small>
+            </div>
+            <div class="preset-cards">
+              <button class="preset-card" type="button" data-preset-id="gz-sz-2d">
+                <div class="preset-card-top">
+                  <span class="preset-tag">周末短途</span>
+                  <span class="preset-instant">秒开体验 →</span>
+                </div>
+                <strong>广州 → 深圳 · 2 天山海都市轻松游</strong>
+                <p>高铁 35 分钟直达 · 南山湾区看海日落 + 人文艺术馆 + 地道粤式风味</p>
+                <div class="preset-meta">
+                  <span>2 天 1 晚</span>
+                  <span>预算 ¥800</span>
+                  <span>地铁直达</span>
+                </div>
+              </button>
+
+              <button class="preset-card" type="button" data-preset-id="cd-3d">
+                <div class="preset-card-top">
+                  <span class="preset-tag">人文慢游</span>
+                  <span class="preset-instant">秒开体验 →</span>
+                </div>
+                <strong>成都 · 3 天慢生活烟火漫步</strong>
+                <p>大熊猫繁育基地错峰动线 + 人民公园盖碗茶 + 锦江夜色与巷弄川味</p>
+                <div class="preset-meta">
+                  <span>3 天 2 晚</span>
+                  <span>慢节奏</span>
+                  <span>美食人文</span>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 居中宽版分步规划向导 -->
+        <div id="inputPanels" class="input-panels">
+          <section class="planner-card wizard-card glass-panel">
+            <div class="wizard-header">
+              <div class="wizard-title-row">
+                <div>
+                  <div class="panel-kicker">定制专属行程 · 分步向导</div>
+                  <h3 class="wizard-heading">开始规划你的下一段旅程</h3>
+                </div>
+                <div class="wizard-step-counter">
+                  <span class="planner-state" id="plannerStateBadge">准备就绪</span>
+                  <span class="step-fraction">第 <strong id="wizardStepNum">1</strong> / 3 步</span>
+                </div>
+              </div>
+
+              <div class="wizard-stepper" role="tablist" aria-label="规划向导步骤">
+                <button
+                  type="button"
+                  class="wizard-step-tab is-active"
+                  data-wizard-step="0"
+                  role="tab"
+                  aria-selected="true"
+                >
+                  <span class="step-badge">1</span>
+                  <span class="step-info">
+                    <strong>去哪与预算</strong>
+                    <small>城市 · 日期 · 天数 · 预算</small>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  class="wizard-step-tab"
+                  data-wizard-step="1"
+                  role="tab"
+                  aria-selected="false"
+                >
+                  <span class="step-badge">2</span>
+                  <span class="step-info">
+                    <strong>节奏与偏好</strong>
+                    <small>兴趣 · 步调 · 补充要求</small>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  class="wizard-step-tab"
+                  data-wizard-step="2"
+                  role="tab"
+                  aria-selected="false"
+                >
+                  <span class="step-badge">3</span>
+                  <span class="step-info">
+                    <strong>交通与住宿</strong>
+                    <small>出行方式 · 酒店档次</small>
+                  </span>
+                </button>
+              </div>
+
+              <div class="wizard-progress-rail" aria-hidden="true">
+                <div id="wizardProgressFill" class="wizard-progress-fill" style="width: 33.33%"></div>
+              </div>
+            </div>
+
             <form id="tripForm" class="trip-form">
-              <div class="form-section">
-                <div class="form-section-title">基础行程</div>
-                <div class="form-grid two">
-                  <label>
-                    <span>出发城市</span>
-                    <input id="originCity" name="originCity" type="text" value="广州" autocomplete="off" required />
-                  </label>
-                  <label>
-                    <span>目的地城市</span>
-                    <input id="destinationCity" name="destinationCity" type="text" value="深圳" autocomplete="off" required />
-                  </label>
-                </div>
-                <div class="form-grid two">
-                  <label>
-                    <span>旅行日期</span>
-                    <input id="travelDate" name="travelDate" type="date" required />
-                  </label>
-                  <label>
-                    <span>预算</span>
-                    <input id="budget" name="budget" type="number" min="0" step="100" value="800" required />
-                  </label>
-                </div>
-                <div class="form-grid two compact">
-                  <label>
-                    <span>天数</span>
-                    <input id="days" name="days" type="number" min="1" max="14" value="2" required />
-                  </label>
-                  <label>
-                    <span>人数</span>
-                    <input id="travelers" name="travelers" type="number" min="1" max="20" value="1" required />
-                  </label>
+              <!-- 步骤 1：基础行程 -->
+              <div class="wizard-pane is-active" data-wizard-pane="0">
+                <div class="form-section">
+                  <div class="city-route-row">
+                    <label class="city-field">
+                      <span>出发城市</span>
+                      <input
+                        id="originCity"
+                        name="originCity"
+                        type="text"
+                        value="广州"
+                        placeholder="如：广州 / 上海 / 北京"
+                        autocomplete="off"
+                        required
+                      />
+                    </label>
+                    <button
+                      id="swapCitiesButton"
+                      class="swap-cities-btn"
+                      type="button"
+                      title="互换出发地与目的地"
+                      aria-label="互换出发地与目的地"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M7 16V4m0 0L3 8m4-4 4 4M17 8v12m0 0 4-4m-4 4-4-4" />
+                      </svg>
+                    </button>
+                    <label class="city-field">
+                      <span>目的地城市</span>
+                      <input
+                        id="destinationCity"
+                        name="destinationCity"
+                        type="text"
+                        value="深圳"
+                        placeholder="如：深圳 / 成都 / 厦门"
+                        autocomplete="off"
+                        required
+                      />
+                    </label>
+                  </div>
+
+                  <div class="city-quick-bar" aria-label="热门目的地快捷选择">
+                    <span class="quick-bar-label">热门目的地：</span>
+                    <button type="button" class="mini-pill" data-quick-city="深圳">深圳</button>
+                    <button type="button" class="mini-pill" data-quick-city="成都">成都</button>
+                    <button type="button" class="mini-pill" data-quick-city="重庆">重庆</button>
+                    <button type="button" class="mini-pill" data-quick-city="杭州">杭州</button>
+                    <button type="button" class="mini-pill" data-quick-city="厦门">厦门</button>
+                    <button type="button" class="mini-pill" data-quick-city="三亚">三亚</button>
+                    <button type="button" class="mini-pill" data-quick-city="西安">西安</button>
+                    <button type="button" class="mini-pill" data-quick-city="南京">南京</button>
+                    <button type="button" class="mini-pill" data-quick-city="长沙">长沙</button>
+                    <button type="button" class="mini-pill" data-quick-city="青岛">青岛</button>
+                  </div>
+
+                  <div class="form-grid three-cols">
+                    <label>
+                      <span class="field-label-row">
+                        <b>出发日期</b>
+                        <em id="dateHintBadge" class="field-hint-badge">明天出发</em>
+                      </span>
+                      <input id="travelDate" name="travelDate" type="date" required />
+                    </label>
+
+                    <div class="field-group">
+                      <span class="field-label">行程天数</span>
+                      <div class="stepper-box">
+                        <button type="button" class="stepper-btn" data-step-target="days" data-step-delta="-1" aria-label="减少天数">−</button>
+                        <input id="days" name="days" type="number" min="1" max="14" value="2" required />
+                        <span class="stepper-unit">天</span>
+                        <button type="button" class="stepper-btn" data-step-target="days" data-step-delta="1" aria-label="增加天数">+</button>
+                      </div>
+                    </div>
+
+                    <div class="field-group">
+                      <span class="field-label">同行人数</span>
+                      <div class="stepper-box">
+                        <button type="button" class="stepper-btn" data-step-target="travelers" data-step-delta="-1" aria-label="减少人数">−</button>
+                        <input id="travelers" name="travelers" type="number" min="1" max="20" value="1" required />
+                        <span class="stepper-unit">人</span>
+                        <button type="button" class="stepper-btn" data-step-target="travelers" data-step-delta="1" aria-label="增加人数">+</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="budget-control-block">
+                    <label>
+                      <span class="field-label-row">
+                        <b>总预算（元）</b>
+                        <em id="budgetPerDayHint" class="field-hint-badge accent">日均约 ¥400 / 人</em>
+                      </span>
+                      <input id="budget" name="budget" type="number" min="0" step="100" value="800" required />
+                    </label>
+                    <div class="budget-presets" aria-label="快捷预算档位">
+                      <span class="quick-bar-label">快捷档位：</span>
+                      <button type="button" class="mini-pill" data-budget-preset="500">¥500 轻量</button>
+                      <button type="button" class="mini-pill is-selected" data-budget-preset="800">¥800 周末</button>
+                      <button type="button" class="mini-pill" data-budget-preset="1500">¥1,500 舒适</button>
+                      <button type="button" class="mini-pill" data-budget-preset="3000">¥3,000 品质</button>
+                      <button type="button" class="mini-pill" data-budget-preset="5000">¥5,000 度假</button>
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              <details class="form-section form-drawer">
-                <summary class="form-section-title">旅行偏好</summary>
-                <fieldset>
-                  <legend>兴趣</legend>
-                  <div class="choice-grid">
-                    <label><input type="checkbox" name="interests" value="经典景点" checked />经典景点</label>
-                    <label><input type="checkbox" name="interests" value="美食" checked />美食</label>
-                    <label><input type="checkbox" name="interests" value="地方特色" checked />地方特色</label>
-                    <label><input type="checkbox" name="interests" value="拍照" />拍照</label>
-                    <label><input type="checkbox" name="interests" value="博物馆" />博物馆</label>
-                    <label><input type="checkbox" name="interests" value="海边" />海边</label>
-                    <label><input type="checkbox" name="interests" value="轻松" />轻松</label>
+              <!-- 步骤 2：旅行偏好 -->
+              <div class="wizard-pane" data-wizard-pane="1">
+                <div class="form-section">
+                  <fieldset>
+                    <legend>旅行兴趣（可多选）</legend>
+                    <div class="choice-grid card-choices">
+                      <label class="choice-card">
+                        <input type="checkbox" name="interests" value="经典景点" checked />
+                        <span class="choice-icon">🏛️</span>
+                        <span class="choice-text">经典景点</span>
+                      </label>
+                      <label class="choice-card">
+                        <input type="checkbox" name="interests" value="美食" checked />
+                        <span class="choice-icon">🍜</span>
+                        <span class="choice-text">地道美食</span>
+                      </label>
+                      <label class="choice-card">
+                        <input type="checkbox" name="interests" value="地方特色" checked />
+                        <span class="choice-icon">🏮</span>
+                        <span class="choice-text">地方特色</span>
+                      </label>
+                      <label class="choice-card">
+                        <input type="checkbox" name="interests" value="拍照" />
+                        <span class="choice-icon">📷</span>
+                        <span class="choice-text">出片拍照</span>
+                      </label>
+                      <label class="choice-card">
+                        <input type="checkbox" name="interests" value="博物馆" />
+                        <span class="choice-icon">🏺</span>
+                        <span class="choice-text">博物馆人文</span>
+                      </label>
+                      <label class="choice-card">
+                        <input type="checkbox" name="interests" value="海边" />
+                        <span class="choice-icon">🌊</span>
+                        <span class="choice-text">看海吹风</span>
+                      </label>
+                      <label class="choice-card">
+                        <input type="checkbox" name="interests" value="轻松" />
+                        <span class="choice-icon">🍵</span>
+                        <span class="choice-text">松弛慢游</span>
+                      </label>
+                    </div>
+                  </fieldset>
+
+                  <div class="form-grid three-cols preference-tri-grid">
+                    <fieldset>
+                      <legend>旅行节奏</legend>
+                      <div class="segmented">
+                        <label><input type="radio" name="pace" value="轻松" /><span>轻松</span></label>
+                        <label><input type="radio" name="pace" value="标准" checked /><span>标准</span></label>
+                        <label><input type="radio" name="pace" value="紧凑" /><span>紧凑</span></label>
+                      </div>
+                    </fieldset>
+
+                    <fieldset>
+                      <legend>单段交通容忍</legend>
+                      <div class="segmented">
+                        <label><input type="radio" name="maxTransferMinutes" value="30" checked /><span>30 分钟</span></label>
+                        <label><input type="radio" name="maxTransferMinutes" value="45" /><span>45 分钟</span></label>
+                        <label><input type="radio" name="maxTransferMinutes" value="60" /><span>60 分钟</span></label>
+                      </div>
+                    </fieldset>
+
+                    <fieldset>
+                      <legend>住宿位置策略</legend>
+                      <div class="segmented">
+                        <label><input type="radio" name="hotelStrategy" value="近景点" /><span>近景点</span></label>
+                        <label><input type="radio" name="hotelStrategy" value="近地铁枢纽" checked /><span>近地铁</span></label>
+                        <label><input type="radio" name="hotelStrategy" value="近商圈" /><span>近商圈</span></label>
+                      </div>
+                    </fieldset>
                   </div>
-                </fieldset>
 
-                <fieldset>
-                  <legend>旅行节奏</legend>
-                  <div class="segmented">
-                    <label><input type="radio" name="pace" value="轻松" />轻松</label>
-                    <label><input type="radio" name="pace" value="标准" checked />标准</label>
-                    <label><input type="radio" name="pace" value="紧凑" />紧凑</label>
-                  </div>
-                </fieldset>
-
-                <fieldset>
-                  <legend>单段交通容忍</legend>
-                  <div class="segmented">
-                    <label><input type="radio" name="maxTransferMinutes" value="30" checked />30 分钟</label>
-                    <label><input type="radio" name="maxTransferMinutes" value="45" />45 分钟</label>
-                    <label><input type="radio" name="maxTransferMinutes" value="60" />60 分钟</label>
-                  </div>
-                </fieldset>
-
-                <fieldset>
-                  <legend>住宿策略</legend>
-                  <div class="segmented">
-                    <label><input type="radio" name="hotelStrategy" value="近景点" />近景点</label>
-                    <label><input type="radio" name="hotelStrategy" value="近地铁枢纽" checked />近地铁</label>
-                    <label><input type="radio" name="hotelStrategy" value="近商圈" />近商圈</label>
-                  </div>
-                </fieldset>
-
-                <fieldset>
-                  <legend>补充要求</legend>
-                  <textarea id="freeText" name="freeText" rows="3" maxlength="1200" placeholder="例如：不要安排夜间活动，优先室内场所"></textarea>
-                </fieldset>
-              </details>
-
-              <details class="form-section form-drawer">
-                <summary class="form-section-title">交通住宿</summary>
-                <fieldset>
-                  <legend>跨城交通</legend>
-                  <div class="choice-grid">
-                    <label><input type="checkbox" name="intercityModes" value="高铁/动车/城际" checked />高铁/动车/城际</label>
-                    <label><input type="checkbox" name="intercityModes" value="飞机航班" />飞机航班</label>
-                    <label><input type="checkbox" name="intercityModes" value="自驾" checked />自驾</label>
-                  </div>
-                </fieldset>
-
-                <fieldset>
-                  <legend>目的地内交通</legend>
-                  <div class="choice-grid">
-                    <label><input type="checkbox" name="localModes" value="公共交通" checked />公共交通</label>
-                    <label><input type="checkbox" name="localModes" value="打车" checked />打车</label>
-                    <label><input type="checkbox" name="localModes" value="步行" checked />步行</label>
-                    <label><input type="checkbox" name="localModes" value="骑行" />骑行</label>
-                    <label><input type="checkbox" name="localModes" value="自驾" />自驾</label>
-                  </div>
-                </fieldset>
-
-                <fieldset>
-                  <legend>住宿类型</legend>
-                  <div class="segmented">
-                    <label><input type="radio" name="hotelLevel" value="经济" />经济</label>
-                    <label><input type="radio" name="hotelLevel" value="舒适" checked />舒适</label>
-                    <label><input type="radio" name="hotelLevel" value="高端" />高端</label>
-                  </div>
-                </fieldset>
-
-                <label class="inline-toggle">
-                  <input id="requireFile" name="requireFile" type="checkbox" />
-                  <span>生成 Markdown 行程文件</span>
-                </label>
-              </details>
-
-              <div id="selectionSummary" class="selection-summary" aria-live="polite">
-                <span class="selection-label">当前方案</span>
-                <div class="selection-chips"></div>
+                  <fieldset>
+                    <legend>补充要求与特殊约束（可选）</legend>
+                    <textarea
+                      id="freeText"
+                      name="freeText"
+                      rows="3"
+                      maxlength="1200"
+                      placeholder="例如：不要安排夜间活动，优先室内场所，希望每天睡到自然醒..."
+                    ></textarea>
+                    <div class="freetext-chips" aria-label="快捷填入约束">
+                      <span class="quick-bar-label">一键添加：</span>
+                      <button type="button" class="mini-pill" data-freetext-chip="不要安排夜间活动">不要夜间活动</button>
+                      <button type="button" class="mini-pill" data-freetext-chip="优先室内场馆与雨天友好景点">优先室内场所</button>
+                      <button type="button" class="mini-pill" data-freetext-chip="少走路、减少换乘折腾">少走路少换乘</button>
+                      <button type="button" class="mini-pill" data-freetext-chip="带长辈或小朋友，整体节奏放慢">带家人慢节奏</button>
+                      <button type="button" class="mini-pill" data-freetext-chip="优先安排本地老字号美食">多排地道美食</button>
+                    </div>
+                  </fieldset>
+                </div>
               </div>
 
-              <button id="planButton" class="primary-button" type="submit">
-                <span>Plan My Trip</span>
+              <!-- 步骤 3：交通与住宿 -->
+              <div class="wizard-pane" data-wizard-pane="2">
+                <div class="form-section">
+                  <fieldset>
+                    <legend>跨城主交通偏好（可多选对比）</legend>
+                    <div class="choice-grid three-cols card-choices">
+                      <label class="choice-card">
+                        <input type="checkbox" name="intercityModes" value="火车" checked />
+                        <span class="choice-icon">🚄</span>
+                        <span class="choice-text">火车</span>
+                      </label>
+                      <label class="choice-card">
+                        <input type="checkbox" name="intercityModes" value="飞机航班" />
+                        <span class="choice-icon">✈️</span>
+                        <span class="choice-text">飞机航班</span>
+                      </label>
+                      <label class="choice-card">
+                        <input type="checkbox" name="intercityModes" value="自驾" checked />
+                        <span class="choice-icon">🚗</span>
+                        <span class="choice-text">自驾出行</span>
+                      </label>
+                    </div>
+                  </fieldset>
+
+                  <fieldset>
+                    <legend>目的地市内交通（可多选）</legend>
+                    <div class="choice-grid five-cols card-choices">
+                      <label class="choice-card">
+                        <input type="checkbox" name="localModes" value="公共交通" checked />
+                        <span class="choice-icon">🚇</span>
+                        <span class="choice-text">地铁/公交</span>
+                      </label>
+                      <label class="choice-card">
+                        <input type="checkbox" name="localModes" value="打车" checked />
+                        <span class="choice-icon">🚕</span>
+                        <span class="choice-text">网约打车</span>
+                      </label>
+                      <label class="choice-card">
+                        <input type="checkbox" name="localModes" value="步行" checked />
+                        <span class="choice-icon">🚶</span>
+                        <span class="choice-text">漫步探索</span>
+                      </label>
+                      <label class="choice-card">
+                        <input type="checkbox" name="localModes" value="骑行" />
+                        <span class="choice-icon">🚲</span>
+                        <span class="choice-text">共享骑行</span>
+                      </label>
+                      <label class="choice-card">
+                        <input type="checkbox" name="localModes" value="自驾" />
+                        <span class="choice-icon">🚙</span>
+                        <span class="choice-text">市内自驾</span>
+                      </label>
+                    </div>
+                  </fieldset>
+
+                  <div class="form-grid two">
+                    <fieldset>
+                      <legend>酒店住宿档次</legend>
+                      <div class="segmented">
+                        <label><input type="radio" name="hotelLevel" value="经济" /><span>经济实惠</span></label>
+                        <label><input type="radio" name="hotelLevel" value="舒适" checked /><span>品质舒适</span></label>
+                        <label><input type="radio" name="hotelLevel" value="高端" /><span>高端度假</span></label>
+                      </div>
+                    </fieldset>
+
+                    <div class="file-toggle-wrap">
+                      <span class="field-label">归档选项</span>
+                      <label class="inline-toggle">
+                        <input id="requireFile" name="requireFile" type="checkbox" />
+                        <span>同步生成本地 Markdown 行程文件</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 向导常驻底栏：方案摘要 + 分步切换 + 一键生成 -->
+              <div class="wizard-footer">
+                <div id="selectionSummary" class="selection-summary" aria-live="polite">
+                  <span class="selection-label">当前方案概览</span>
+                  <div class="selection-chips"></div>
+                </div>
+
+                <div class="wizard-action-bar">
+                  <button id="wizardPrevBtn" class="ghost-button" type="button" hidden>
+                    ← 上一步
+                  </button>
+                  <div class="wizard-action-right">
+                    <button id="wizardNextBtn" class="ghost-button step-next-btn" type="button">
+                      下一步：细调偏好 →
+                    </button>
+                    <button id="planButton" class="primary-button cta-shimmer-btn" type="submit">
+                      <span class="btn-spinner" aria-hidden="true"></span>
+                      <span class="btn-label">生成旅行计划</span>
+                      <svg class="btn-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 12h14" />
+                        <path d="m13 6 6 6-6 6" />
+                      </svg>
+                      <span class="btn-shimmer" aria-hidden="true"></span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </section>
+        </div>
+      </section>
+
+      <!-- 结果与加载三栏工作台：左目录 / 中行程画布 / 右常驻追问侧栏 -->
+      <div id="workbenchGrid" class="workbench-grid" hidden>
+        <aside class="sidebar planner-rail">
+          <section id="resultNavPanel" class="result-nav-panel icon-rail glass-panel" aria-label="行程目录" hidden>
+            <div class="nav-stack">
+              <button class="nav-link active" type="button" data-scroll-target="overviewSection" data-tooltip="行程概览" aria-label="行程概览">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M5 12h14" />
-                  <path d="m13 6 6 6-6 6" />
+                  <circle cx="12" cy="12" r="9.5" />
+                  <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+                </svg>
+              </button>
+              <button class="nav-link" type="button" data-scroll-target="routeOptionsSection" data-tooltip="跨城交通" aria-label="跨城交通">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 3.1V7a4 4 0 0 0 8 0V3.1" />
+                  <path d="m9 15-1-1" />
+                  <path d="m15 15 1-1" />
+                  <path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z" />
+                  <path d="m8 19-2 3" />
+                  <path d="m16 19 2 3" />
+                </svg>
+              </button>
+              <button class="nav-link" type="button" data-scroll-target="budgetSection" data-tooltip="预算评估" aria-label="预算评估">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v2" />
+                  <path d="M3 5v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3" />
+                  <path d="M18 12a2 2 0 0 0 0 4h4v-4Z" />
+                </svg>
+              </button>
+              <button class="nav-link" type="button" data-scroll-target="weatherSection" data-tooltip="天气建议" aria-label="天气建议">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 2v2" />
+                  <path d="m4.93 4.93 1.41 1.41" />
+                  <path d="M20 12h2" />
+                  <path d="m19.07 4.93-1.41 1.41" />
+                  <path d="M15.95 12.69a4 4 0 0 0-5.92-4.63" />
+                  <path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z" />
+                </svg>
+              </button>
+              <button class="nav-link" type="button" data-scroll-target="hotelSection" data-tooltip="住宿匹配" aria-label="住宿匹配">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8" />
+                  <path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4" />
+                  <path d="M12 4v6" />
+                  <path d="M2 18h20" />
+                </svg>
+              </button>
+              <button class="nav-link" type="button" data-scroll-target="mapSection" data-tooltip="地图视图" aria-label="地图视图">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+              </button>
+              <button class="nav-link" type="button" data-scroll-target="daysSection" data-tooltip="每日行程" aria-label="每日行程">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 2v4" />
+                  <path d="M16 2v4" />
+                  <rect width="18" height="18" x="3" y="4" rx="2" />
+                  <path d="M3 10h18" />
+                  <path d="M8 14h.01" />
+                  <path d="M12 14h.01" />
+                  <path d="M16 14h.01" />
+                  <path d="M8 18h.01" />
+                  <path d="M12 18h.01" />
+                </svg>
+              </button>
+              <button class="nav-link" type="button" data-scroll-target="poiSection" data-tooltip="精选推荐" aria-label="精选推荐">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+                </svg>
+              </button>
+              <button class="nav-link" type="button" data-scroll-target="ragSection" data-tooltip="攻略知识" aria-label="攻略知识">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 7v14" />
+                  <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
+                </svg>
+              </button>
+            </div>
+          </section>
+
+          <div class="runtime-nodes" hidden>
+            <div id="toolList"></div>
+            <div id="traceList"></div>
+          </div>
+        </aside>
+
+        <main class="chat-main travel-canvas">
+          <section id="planningProgress" class="planning-progress glass-panel" hidden>
+            <div class="progress-head">
+              <div class="progress-title-wrap">
+                <span class="progress-pulse-ring" aria-hidden="true"></span>
+                <div>
+                  <strong>多智能体正在协同编排行程</strong>
+                  <span id="progressLabel">准备开始</span>
+                </div>
+              </div>
+              <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div id="progressFill" class="progress-fill"></div>
+            </div>
+            <div id="progressSteps" class="progress-steps"></div>
+          </section>
+
+          <section id="planSkeleton" class="plan-skeleton" hidden aria-hidden="true">
+            <div class="skeleton-hero shimmer-box">
+              <div class="sk-line sk-kicker"></div>
+              <div class="sk-line sk-title"></div>
+              <div class="sk-line sk-sub"></div>
+              <div class="sk-chips">
+                <span></span><span></span><span></span>
+              </div>
+            </div>
+            <div class="skeleton-signals">
+              <div class="shimmer-box sk-card"></div>
+              <div class="shimmer-box sk-card"></div>
+              <div class="shimmer-box sk-card"></div>
+              <div class="shimmer-box sk-card"></div>
+            </div>
+            <div class="shimmer-box sk-day-block">
+              <div class="sk-line sk-sec-head"></div>
+              <div class="sk-item"></div>
+              <div class="sk-item"></div>
+            </div>
+          </section>
+
+          <div id="workspaceScroll" class="workspace-scroll">
+            <section id="planResult" class="plan-result"></section>
+            <section id="markdownResult" class="markdown-result" hidden></section>
+          </div>
+        </main>
+
+        <!-- 右侧常驻追问侧栏 -->
+        <aside id="followupAside" class="inspector followup-drawer">
+          <div class="followup-panel glass-panel">
+            <div class="followup-header">
+              <div class="followup-header-copy">
+                <div class="followup-title-row">
+                  <span class="online-dot" aria-hidden="true"></span>
+                  <span class="panel-title">追问与微调助手</span>
+                </div>
+                <small>自然语言增量调整行程、预算与节奏</small>
+              </div>
+              <button
+                id="collapseFollowupButton"
+                class="icon-button compact-icon-btn"
+                type="button"
+                title="收起追问侧栏"
+                aria-label="收起追问侧栏"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="followup-quick-chips" aria-label="快捷追问指令">
+              <button type="button" class="prompt-chip" data-prompt="把第一天下午的景点换成候选池里的其他特色地点">
+                换一个下午景点
+              </button>
+              <button type="button" class="prompt-chip" data-prompt="在第二天增加一个地道美食或下午茶体验">
+                第二天加个美食
+              </button>
+              <button type="button" class="prompt-chip" data-prompt="把总预算改为 1200 元">
+                预算改为 1200 元
+              </button>
+              <button type="button" class="prompt-chip" data-prompt="把旅行节奏改为轻松">
+                节奏改为轻松
+              </button>
+            </div>
+
+            <div id="followupLog" class="followup-log" aria-live="polite">
+              <div class="empty-state">生成行程后，可在此直接对话微调天数、预算、景点或节奏。</div>
+            </div>
+
+            <form id="followupForm" class="followup-form">
+              <textarea
+                id="followupInput"
+                rows="3"
+                placeholder="输入调整想法（Ctrl+Enter 发送），例如：第二天改轻松点 / 预算改为 1200 元..."
+                required
+              ></textarea>
+              <button class="send-button" type="submit" title="发送追问" aria-label="发送追问">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m22 2-7 20-4-9-9-4Z" />
+                  <path d="M22 2 11 13" />
                 </svg>
               </button>
             </form>
-          </section>
-
-          <section class="quick-card glass-panel">
-            <div class="panel-title">快捷演示</div>
-            <div class="prompt-grid">
-              <button class="prompt-chip" type="button" data-prompt="我明天从福州南站去厦门北站，再到鼓浪屿玩两天。请用高德路线规划给我多个出行路线，对比驾车和公共交通，给出推荐方案、天气、景点和预算，并生成行程文件。">
-                高德多路线规划
-              </button>
-              <button class="prompt-chip" type="button" data-prompt="我周末从广州去深圳，想轻松一点，帮我安排路线、美食和预算。">
-                广州到深圳周末游
-              </button>
-              <button class="prompt-chip" type="button" data-prompt="北京明天适合去户外玩吗？如果下雨，请给我一个室内替代路线，并给出穿衣、防晒和带伞建议。">
-                天气出行建议
-              </button>
-            </div>
-          </section>
-        </div>
-
-        <div class="runtime-nodes" hidden>
-          <div id="toolList"></div>
-          <div id="traceList"></div>
-        </div>
-      </aside>
-
-      <main class="chat-main travel-canvas">
-        <header class="topbar glass-panel">
-          <div>
-            <div class="eyebrow">TravelMind Studio</div>
-            <h2>把路线、地图和预算放进同一张旅行桌面</h2>
           </div>
-          <div class="top-actions">
-            <span id="quotaBadge" class="quota-badge" hidden></span>
-            <button id="openRagModalButton" class="ghost-button" type="button">攻略知识库</button>
-            <button id="backHomeButton" class="ghost-button" type="button" hidden>返回首页</button>
-            <button id="editPlanButton" class="ghost-button" type="button" hidden>编辑行程</button>
-            <div class="export-dropdown" hidden>
-              <button id="exportButton" class="ghost-button" type="button">导出行程</button>
-              <div id="exportMenu" class="export-menu" hidden>
-                <button type="button" data-export="markdown">导出 Markdown</button>
-                <button type="button" data-export="pdf">打印/保存 PDF</button>
-              </div>
-            </div>
-            <button id="resetButton" class="icon-button" title="清空会话" aria-label="清空会话" type="button">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 12a8 8 0 1 0 2.34-5.66M4 4v6h6" />
-              </svg>
-            </button>
-          </div>
-        </header>
+        </aside>
+      </div>
 
-        <section id="planningProgress" class="planning-progress glass-panel" hidden>
-          <div class="progress-head">
-            <div>
-              <strong>正在生成行程</strong>
-              <span id="progressLabel">准备开始</span>
-            </div>
-            <span id="progressPercent">0%</span>
-          </div>
-          <div class="progress-track" aria-hidden="true">
-            <div id="progressFill" class="progress-fill"></div>
-          </div>
-          <div id="progressSteps" class="progress-steps"></div>
-        </section>
-
-        <div class="main-tabs glass-panel" role="tablist" aria-label="规划结果视图">
-          <button class="tab-button active" type="button" data-tab="result" role="tab" aria-selected="true">规划结果</button>
-          <button class="tab-button" type="button" data-tab="markdown" role="tab" aria-selected="false">方案原文</button>
-        </div>
-
-        <div id="workspaceScroll" class="workspace-scroll">
-          <section id="planResult" class="plan-result"></section>
-          <section id="markdownResult" class="markdown-result" hidden></section>
-        </div>
-      </main>
-
-      <aside class="inspector followup-drawer">
-        <details class="followup-panel glass-panel">
-          <summary class="followup-summary">
-            <span>追问对话</span>
-            <small>调整行程和偏好</small>
-          </summary>
-          <div class="panel-title">追问对话</div>
-          <div id="followupLog" class="followup-log" aria-live="polite">
-            <div class="empty-state">生成行程后，可以在这里继续追问或调整偏好。</div>
-          </div>
-          <form id="followupForm" class="followup-form">
-            <textarea id="followupInput" rows="3" placeholder="例如：第二天帮我改轻松一点..." required></textarea>
-            <button class="send-button" type="submit" title="发送追问" aria-label="发送追问">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="m22 2-7 20-4-9-9-4Z" />
-                <path d="M22 2 11 13" />
-              </svg>
-            </button>
-          </form>
-        </details>
-      </aside>
+      <!-- 侧栏收起或移动端时的悬浮追问唤起球 -->
+      <button
+        id="floatingFollowupBtn"
+        class="floating-followup-btn"
+        type="button"
+        hidden
+        aria-label="展开追问对话"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
+        <span>追问微调</span>
+      </button>
+      <div id="followupBackdrop" class="followup-backdrop" hidden></div>
     </div>
 
+    <!-- RAG 知识库弹窗 -->
     <div id="ragModal" class="modal-backdrop" hidden>
       <div class="modal-card modal-wide" role="dialog" aria-modal="true" aria-labelledby="ragModalTitle">
         <div class="modal-head">
@@ -355,6 +808,7 @@
       </div>
     </div>
 
+    <!-- 地点选择与自定义节点弹窗 -->
     <div id="placePickerModal" class="modal-backdrop" hidden>
       <div class="modal-card modal-wide" role="dialog" aria-modal="true" aria-labelledby="placePickerTitle">
         <div class="modal-head">
@@ -448,6 +902,7 @@
       </div>
     </div>
 
-    <script src="/static/app.js?v=phase52"></script>
+    <script src="/static/vendor/leaflet/leaflet.js?v=1.9.4"></script>
+    <script src="/static/app.js?v=phase54-ui1"></script>
   </body>
 </html>
