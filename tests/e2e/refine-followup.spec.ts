@@ -2,13 +2,13 @@ import { test, expect } from "@playwright/test";
 
 test("追问触发结构化 refine 并显示版本徽标", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Plan My Trip" }).click();
+  await page.getByRole("button", { name: "生成旅行计划" }).click();
   await expect(page.locator("#budgetSection")).toBeVisible({ timeout: 60_000 });
 
-  const panel = page.locator(".followup-panel");
-  const isOpen = await panel.evaluate((el) => (el as HTMLDetailsElement).open);
-  if (!isOpen) {
-    await panel.locator("summary").click();
+  // 桌面端右侧追问侧栏默认常驻可见；移动视口下点击悬浮追问球展开抽屉。
+  const floatingBtn = page.locator("#floatingFollowupBtn");
+  if (await floatingBtn.isVisible()) {
+    await floatingBtn.click();
   }
 
   // E2EBrain 固定把追问解析为 adjust_budget 操作（确定性 refine 路径）。

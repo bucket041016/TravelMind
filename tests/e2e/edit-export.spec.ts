@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 test("编辑行程删除条目并导出 Markdown", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Plan My Trip" }).click();
+  await page.getByRole("button", { name: "生成旅行计划" }).click();
   await expect(page.locator("#daysSection")).toBeVisible({ timeout: 60_000 });
 
   // 进入编辑模式，删除第一个条目，卡片数减一。
