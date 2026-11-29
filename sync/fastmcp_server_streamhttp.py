@@ -1247,20 +1247,24 @@ def _amap_search_pois(
     limit: int = POI_CANDIDATE_LIMIT,
 ) -> list[dict]:
     data = _amap_get(
-        "/v3/place/text",
+        "/v5/place/text",
         {
             "keywords": keywords,
-            "city": _resolve_poi_city(city),
-            "citylimit": "true",
-            "children": "0",
-            "offset": str(max(1, min(limit, 20))),
-            "page": "1",
-            "extensions": "all",
+            "region": _resolve_poi_city(city),
+            "city_limit": "true",
+            "page_size": str(max(1, min(limit, 25))),
+            "page_num": "1",
+            "show_fields": "business,photos",
             **({"types": types} if types else {}),
         },
     )
-    pois = data.get("pois") or []
-    return pois[:limit]
+    raw_pois = data.get("pois") or []
+    normalized: list[dict] = []
+    for poi in raw_pois[:limit]:
+        if isinstance(poi, dict) and not poi.get("biz_ext") and isinstance(poi.get("business"), dict):
+            poi = {**poi, "biz_ext": poi["business"]}
+        normalized.append(poi)
+    return normalized
 
 
 def _normalize_poi_name(name: str) -> str:
@@ -1303,7 +1307,11 @@ def _format_poi_items(
         district = _clean_amap_value(poi.get("adname") or poi.get("pname"))
         poi_type = _clean_amap_value(poi.get("type"))
         location = _clean_amap_value(poi.get("location"))
-        biz_ext = poi.get("biz_ext") if isinstance(poi.get("biz_ext"), dict) else {}
+        biz_ext = (
+            poi.get("biz_ext")
+            if isinstance(poi.get("biz_ext"), dict)
+            else (poi.get("business") if isinstance(poi.get("business"), dict) else {})
+        )
         rating = _clean_amap_value(biz_ext.get("rating"))
         cost = _clean_amap_value(biz_ext.get("cost"))
         photos = poi.get("photos") if isinstance(poi.get("photos"), list) else []
