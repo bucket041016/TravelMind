@@ -327,7 +327,7 @@ class MarkdownWriterAndFrontendContractTests(unittest.TestCase):
 
         # 缓存版本号升级 + RAG 与自由编辑模态框 + E2E 必保选择器
         for token in (
-            "v=phase52",
+            "v=phase54-ui1",
             'id="planButton"',
             'id="editPlanButton"',
             'id="exportButton"',

@@ -1,7 +1,14 @@
+import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.E2E_PORT || 8020);
 const BASE_URL = `http://127.0.0.1:${PORT}`;
+const isWindows = process.platform === "win32";
+const pythonOverride = process.env.E2E_PYTHON;
+const python = pythonOverride
+  ? (isWindows ? `"${pythonOverride}"` : `'${pythonOverride.replace(/'/g, "'\\''")}'`)
+  : (isWindows ? ".venv\\Scripts\\python.exe" : existsSync(".venv/bin/python") ? ".venv/bin/python" : "python3");
+const fixtureServer = isWindows ? "tests\\e2e\\fixture_server.py" : "tests/e2e/fixture_server.py";
 
 /**
  * E2E 走 tests/e2e/fixture_server.py（生产 app + 离线 fixture planner），
@@ -37,7 +44,7 @@ export default defineConfig({
   ],
   webServer: {
     // Windows cmd.exe 不认正斜杠的命令路径（会把 /Scripts 当开关解析），必须用反斜杠。
-    command: ".venv\\Scripts\\python.exe tests\\e2e\\fixture_server.py",
+    command: `${python} ${fixtureServer}`,
     url: BASE_URL,
     reuseExistingServer: true,
     timeout: 60_000,
