@@ -138,8 +138,9 @@ class TravelMindPersistenceTests(unittest.TestCase):
             conn.close()
             self.assertIn("139", row["metrics"])
 
-            # 非法 DB 路径：所有公开方法吞异常返回安全默认，不抛出。
-            with patch.dict(os.environ, {"TRAVELMIND_DB_PATH": "Z:/nonexistent-drive/x.db"}):
+            # 非法 DB 路径（将已存在的普通文件作为父目录，Windows/Linux 均必然失败）：所有公开方法吞异常返回安全默认，不抛出。
+            broken_db_path = str(Path(persistence._db_file()) / "x.db")
+            with patch.dict(os.environ, {"TRAVELMIND_DB_PATH": broken_db_path}):
                 persistence._initialized_paths.clear()
                 self.assertIsNone(persistence.get_task("t"))
                 self.assertEqual(persistence.load_events("t"), [])
