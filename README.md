@@ -268,12 +268,14 @@ ENABLE_AMAP_REMOTE_MCP=false
 
 ```powershell
 # Python 语法
-Get-ChildItem sync,async,tests -Recurse -Filter *.py | ForEach-Object {
+Get-ChildItem sync,tests -Recurse -Filter *.py | ForEach-Object {
     .\.venv\Scripts\python.exe -m py_compile $_.FullName
 }
 
 # 前端语法
-node --check .\web\app.js
+Get-ChildItem .\web\js\*.js,.\web\app.js,.\web\lucian-motion.js | ForEach-Object {
+    node --check $_.FullName
+}
 
 # 全量回归
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
@@ -330,7 +332,7 @@ E2E 首次运行前需 `npm install` 安装 `@playwright/test`，并确保已安
 
 ### 修改代码后页面仍显示旧内容
 
-后端文件修改后重启对应服务；前端静态资源修改后刷新浏览器。页面中的资源版本号用于帮助浏览器获取最新的 `app.js` 和 CSS。
+后端文件修改后重启对应服务；前端静态资源修改后刷新浏览器。页面中的资源版本号用于帮助浏览器获取最新的前端 JS 和 CSS 模块。
 
 ## 了解项目
 
@@ -344,6 +346,6 @@ TravelMind 的详细项目资料位于 `docs/`：
 开发者可以在修改代码后运行：
 
 ```powershell
-node --check .\web\app.js
+Get-ChildItem .\web\js\*.js,.\web\app.js,.\web\lucian-motion.js | ForEach-Object { node --check $_.FullName }
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```

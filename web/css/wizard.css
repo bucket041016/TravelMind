@@ -1,0 +1,636 @@
+/* ===========================
+   居中分步规划向导 Wizard
+   =========================== */
+.input-panels {
+  width: 100%;
+}
+
+.wizard-card {
+  padding: clamp(22px, 3vw, 34px);
+  border-radius: var(--radius-xl);
+  background: var(--glass-strong);
+  box-shadow: var(--shadow);
+}
+
+.wizard-header {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.wizard-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wizard-heading {
+  margin: 4px 0 0;
+  font-family: var(--font-serif);
+  font-size: clamp(22px, 2.6vw, 28px);
+  color: var(--ink);
+}
+
+.wizard-step-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.planner-state {
+  padding: 5px 11px;
+  border: 1px solid rgba(32, 184, 168, 0.3);
+  border-radius: 999px;
+  background: var(--chip-bg);
+  color: var(--chip-ink);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.step-fraction {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.step-fraction strong {
+  color: var(--blue);
+  font-size: 16px;
+}
+
+.wizard-stepper {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.wizard-step-tab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-soft);
+  text-align: left;
+}
+
+.wizard-step-tab:hover {
+  border-color: rgba(32, 184, 168, 0.45);
+  background: var(--surface);
+}
+
+.wizard-step-tab.is-active {
+  border-color: var(--cyan);
+  background: linear-gradient(135deg, var(--chip-bg), var(--surface));
+  box-shadow: 0 8px 22px rgba(32, 184, 168, 0.14);
+}
+
+.wizard-step-tab.is-completed .step-badge {
+  background: var(--leaf);
+  color: #ffffff;
+}
+
+.step-badge {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--line);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+  flex-shrink: 0;
+  transition: background 0.25s ease, color 0.25s ease, transform 0.25s var(--ease-spring);
+}
+
+.wizard-step-tab.is-active .step-badge {
+  background: linear-gradient(135deg, var(--blue), var(--cyan));
+  color: #ffffff;
+  transform: scale(1.08);
+}
+
+.step-info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.step-info strong {
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.step-info small {
+  color: var(--muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wizard-progress-rail {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.wizard-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--blue), var(--cyan));
+  transition: width 0.42s var(--ease-out);
+}
+
+/* 向导面板显隐与切换动效 */
+.wizard-pane {
+  display: none;
+}
+
+.wizard-pane.is-active {
+  display: block;
+  animation: wizardSlideIn 0.36s var(--ease-out);
+}
+
+@keyframes wizardSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 表单内部排版 */
+.trip-form {
+  display: grid;
+  gap: 18px;
+}
+
+.form-section {
+  display: grid;
+  gap: 18px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-soft);
+}
+
+.trip-form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.trip-form label,
+.field-group {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.trip-form label > span,
+.trip-form legend,
+.field-label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.field-label-row {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 0 !important;
+}
+
+.field-label-row b {
+  font-weight: 800;
+}
+
+.field-hint-badge {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.field-hint-badge.accent {
+  border-color: rgba(32, 184, 168, 0.35);
+  background: var(--chip-bg);
+  color: var(--chip-ink);
+}
+
+.trip-form input[type="text"],
+.trip-form input[type="date"],
+.trip-form input[type="number"],
+.trip-form textarea,
+.followup-form textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 13px;
+  background: var(--input-bg);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.trip-form textarea {
+  min-height: 82px;
+  resize: vertical;
+  font-weight: 500;
+}
+
+.trip-form input:focus,
+.trip-form textarea:focus,
+.followup-form textarea:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 4px var(--cyan-soft);
+}
+
+/* 出发城市 ⇄ 目的地互换栏 */
+.city-route-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: 12px;
+}
+
+.swap-cities-btn {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 13px;
+  background: var(--surface);
+  color: var(--blue);
+  transition: transform 0.35s var(--ease-spring), border-color 0.2s ease, background 0.2s ease;
+}
+
+.swap-cities-btn svg {
+  transform: rotate(90deg);
+}
+
+.swap-cities-btn:hover {
+  border-color: var(--cyan);
+  background: var(--chip-bg);
+  color: var(--chip-ink);
+  transform: rotate(180deg);
+}
+
+.swap-cities-btn.is-swapping {
+  transform: rotate(180deg) scale(1.08);
+}
+
+/* 快捷胶囊条（热门城市、预算档位、补充要求） */
+.city-quick-bar,
+.budget-presets,
+.freetext-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-top: -4px;
+}
+
+.freetext-chips {
+  margin-top: 8px;
+}
+
+.quick-bar-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mini-pill {
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mini-pill:hover {
+  border-color: var(--cyan);
+  color: var(--blue);
+  transform: translateY(-1px);
+}
+
+.mini-pill.is-selected {
+  border-color: var(--cyan);
+  background: var(--chip-bg);
+  color: var(--chip-ink);
+}
+
+.form-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.form-grid.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.form-grid.three-cols {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* 加减步进器 Stepper */
+.stepper-box {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto 42px;
+  align-items: center;
+  min-height: 46px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 13px;
+  background: var(--input-bg);
+  overflow: hidden;
+}
+
+.stepper-box:focus-within {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 4px var(--cyan-soft);
+}
+
+.stepper-box input[type="number"] {
+  min-height: 42px;
+  padding: 0 6px;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 800;
+  appearance: textfield;
+}
+
+.stepper-box input[type="number"]::-webkit-outer-spin-button,
+.stepper-box input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.stepper-unit {
+  padding-right: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.stepper-btn {
+  height: 100%;
+  border: 0;
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.stepper-btn:hover {
+  background: var(--chip-bg);
+  color: var(--chip-ink);
+}
+
+.budget-control-block {
+  display: grid;
+  gap: 10px;
+}
+
+/* 庭院测试页同款：可点选图标卡片 Choice Card */
+.choice-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.choice-grid.card-choices {
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+}
+
+.choice-grid.three-cols.card-choices {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.choice-grid.five-cols.card-choices {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.choice-card {
+  position: relative;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform 0.2s var(--ease-out),
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.choice-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(32, 184, 168, 0.5);
+  box-shadow: 0 8px 18px rgba(16, 42, 67, 0.07);
+}
+
+.choice-card input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.choice-card > span {
+  margin-bottom: 0 !important;
+}
+
+.choice-icon {
+  font-size: 18px;
+  line-height: 1;
+  flex-shrink: 0;
+  transition: transform 0.22s var(--ease-spring);
+}
+
+.choice-text {
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.choice-card:has(input:checked) {
+  border-color: var(--cyan);
+  background: linear-gradient(135deg, var(--chip-bg), var(--surface));
+  box-shadow: 0 6px 18px rgba(32, 184, 168, 0.16);
+}
+
+.choice-card:has(input:checked) .choice-text {
+  color: var(--chip-ink);
+}
+
+.choice-card:has(input:checked) .choice-icon {
+  transform: scale(1.1);
+}
+
+/* 分段单选器 Segmented */
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--input-bg);
+}
+
+.segmented label {
+  position: relative;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segmented label:has(input:checked) {
+  background: linear-gradient(135deg, var(--blue), var(--cyan));
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(21, 112, 166, 0.24);
+}
+
+.file-toggle-wrap {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+
+.inline-toggle {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--input-bg);
+  cursor: pointer;
+}
+
+.inline-toggle input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--cyan);
+}
+
+.inline-toggle span {
+  margin: 0 !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+
+/* 向导常驻底部摘要与操作栏 */
+.wizard-footer {
+  display: grid;
+  gap: 14px;
+  padding-top: 6px;
+}
+
+.selection-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid rgba(32, 184, 168, 0.26);
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--chip-bg), var(--surface-soft));
+}
+
+.selection-label {
+  color: var(--chip-ink);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.selection-chips,
+.hero-meta,
+.signal-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.selection-chips span,
+.hero-meta span,
+.signal-tags span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.wizard-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wizard-action-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+

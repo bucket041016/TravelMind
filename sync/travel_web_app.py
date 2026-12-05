@@ -67,7 +67,8 @@ except ModuleNotFoundError:
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 WEB_DIR = PROJECT_ROOT / "web"
 
-load_dotenv(PROJECT_ROOT / ".env")
+if os.getenv("TRAVELMIND_DISABLE_DOTENV") != "1":
+    load_dotenv(PROJECT_ROOT / ".env")
 
 MCP_URL = os.getenv("MCP_SERVER_URL", "http://127.0.0.1:8098/my-custom-path")
 

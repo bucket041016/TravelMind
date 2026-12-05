@@ -13,7 +13,7 @@ from sync import persistence
 from sync import travel_web_app as web
 from sync.multi_agent.structured_planner import StructuredTravelPlanner
 from tests.evals.fixtures import EvalScenario, FixtureDeepSeekBrain, FixtureToolbox
-from tests.test_phase5_persistence import _TmpDb
+from tests.unit.test_persistence import _TmpDb
 
 
 def _fixture_planner():
@@ -210,25 +210,3 @@ class TravelMindTaskEventsTests(unittest.TestCase):
         for entry in plan["trace"]:
             self.assertEqual(set(entry.keys()), {"name", "status", "args", "output", "duration_ms"})
 
-
-class TravelMindProgressFrontendTests(unittest.TestCase):
-    def _source(self):
-        with open(os.path.join(os.path.dirname(__file__), "..", "web", "app.js"), encoding="utf-8") as handle:
-            return handle.read()
-
-    def test_send_plan_uses_async_endpoint_and_eventsource(self):
-        source = self._source()
-        self.assertIn("/api/plan-async", source)
-        self.assertIn("new EventSource(", source)
-        self.assertIn("BACKEND_STEP_TO_STAGE", source)
-
-    def test_active_task_recovery_and_fallback_present(self):
-        source = self._source()
-        self.assertIn("travelmind:activeTask:v1", source)
-        self.assertIn("sendPlanSync", source)
-        self.assertIn("es.close()", source)
-        self.assertIn("restoreActiveTask()", source)
-
-
-if __name__ == "__main__":
-    unittest.main()

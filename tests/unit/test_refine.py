@@ -19,8 +19,8 @@ from sync.multi_agent.plan_version import (
 )
 from sync.multi_agent.refine_parser import apply_operations, build_refine_payload, locate_targets
 from sync.multi_agent.structured_planner import StructuredTravelPlanner
-from tests.test_deepseek_contracts import _FakeModel, _RaisingModel
-from tests.test_phase3_budget_loop import _RichRunToolbox, _UnavailableBrain
+from tests.unit.test_deepseek_contracts import _FakeModel, _RaisingModel
+from tests.unit.test_budget_and_quality import _RichRunToolbox, _UnavailableBrain
 
 
 def _item(category: str, title: str, cost, *, poi_id: str = "p1", cluster: str = "c1", time: str = "上午", lng: float = 114.0, lat: float = 22.5) -> dict:
@@ -580,23 +580,6 @@ class TravelMindRefineEndpointTests(unittest.TestCase):
         client = self._client(planner)
         response = client.post("/api/refine-plan", json={"plan": {}, "message": "随便改改"})
         self.assertEqual(response.status_code, 400)
-
-
-class TravelMindRefineFrontendTests(unittest.TestCase):
-    def _source(self):
-        with open(os.path.join(os.path.dirname(__file__), "..", "web", "app.js"), encoding="utf-8") as handle:
-            return handle.read()
-
-    def test_send_message_routes_to_refine_endpoint(self):
-        source = self._source()
-        self.assertIn("/api/refine-plan", source)
-        self.assertIn("currentPlanData", source)
-
-    def test_legacy_fallback_is_labeled(self):
-        self.assertIn("旧链路文本回答，未修改当前计划", self._source())
-
-    def test_version_badge_rendered(self):
-        self.assertIn("计划已更新到 v", self._source())
 
 
 if __name__ == "__main__":

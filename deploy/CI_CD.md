@@ -6,7 +6,7 @@
 
 | 作业 | 检查内容 |
 | --- | --- |
-| `backend-ci` | Python 3.12 和 Node.js 20；检查 `sync/` 与 `web/app.js` 语法，运行单元测试和离线发布质量门。 |
+| `backend-ci` | Python 3.12 和 Node.js 20；检查 `sync/` 与 `web/` 前端 JS 语法，运行单元测试和离线发布质量门。 |
 | `e2e-ci` | Python 3.12 和 Node.js 20；使用 Chromium 跑桌面、移动端离线测试。失败时保留已有的 `playwright-report` 报告 7 天。 |
 | `deploy` | 两项 CI 均通过后，仅 `main` 推送或未选 `skip_deploy` 的手动运行触发部署。PR 不部署。生产部署串行执行，正在运行的部署不会被新的运行取消。 |
 

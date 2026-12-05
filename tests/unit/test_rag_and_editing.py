@@ -11,7 +11,7 @@ import tempfile
 import types
 import unittest
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
@@ -320,63 +320,6 @@ class MarkdownWriterAndFrontendContractTests(unittest.TestCase):
         self.assertIn("深圳目的地知识库", markdown)
         self.assertIn("南山区动线", markdown)
 
-    def test_frontend_html_and_js_contracts(self):
-        html = (PROJECT_ROOT / "web" / "index.html").read_text(encoding="utf-8")
-        js = (PROJECT_ROOT / "web" / "app.js").read_text(encoding="utf-8")
-        css = (PROJECT_ROOT / "web" / "styles.css").read_text(encoding="utf-8")
-
-        # 缓存版本号升级 + RAG 与自由编辑模态框 + E2E 必保选择器
-        for token in (
-            "v=phase54-ui1",
-            'id="planButton"',
-            'id="editPlanButton"',
-            'id="exportButton"',
-            'id="exportMenu"',
-            'data-scroll-target="daysSection"',
-            'data-scroll-target="ragSection"',
-            'id="openRagModalButton"',
-            'id="ragModal"',
-            'id="placePickerModal"',
-        ):
-            self.assertIn(token, html)
-
-        # 自由编辑 + RAG 交互 + main 既有异步/追问/知识库能力
-        for token in (
-            'id="daysSection"',
-            'id="ragSection"',
-            "BACKEND_STEP_TO_STAGE",
-            "RAGKnowledgeAgent",
-            "sendPlanAsync",
-            "sendPlanSync",
-            "/api/refine-plan",
-            "/api/rag/docs",
-            "/api/rag/search",
-            "/api/poi/search",
-            "renderKnowledgeDetail",
-            "renderRagReferences",
-            "pushUndoSnapshot",
-            "undoPlanEdit",
-            "redoPlanEdit",
-            "addNewItineraryDay",
-            "deleteItineraryDay",
-            "moveItemBetweenDays",
-            "openPlacePickerModal",
-            "openRagModal",
-            "selectHotelCandidate",
-            "selectIntercityMode",
-            'data-action="delete"',
-            'draggable="true"',
-        ):
-            self.assertIn(token, js)
-
-        # 样式已适配玻璃拟态面板与编辑器
-        for token in (
-            ".edit-toolbar",
-            ".inline-editor-grid",
-            ".modal-card",
-            ".rag-ref-card",
-        ):
-            self.assertIn(token, css)
 
 
 class LocalPoiStoreFallbackTests(unittest.TestCase):

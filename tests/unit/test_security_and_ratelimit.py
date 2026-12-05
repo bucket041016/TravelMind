@@ -18,7 +18,7 @@ from sync import travel_web_app as web
 from sync.knowledge.local_poi_store import search_local_pois
 from sync.multi_agent.structured_planner import StructuredTravelPlanner
 from tests.evals.fixtures import EvalScenario, FixtureDeepSeekBrain, FixtureToolbox
-from tests.test_phase5_persistence import _TmpDb
+from tests.unit.test_persistence import _TmpDb
 
 
 def _make_planner(fail_run: bool = False):

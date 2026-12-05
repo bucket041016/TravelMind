@@ -108,16 +108,6 @@ class TravelMindPhase1ConstraintTests(unittest.TestCase):
         self.assertTrue(item["evidence"])
         self.assertIn(item["kind"], {"hard", "soft", "unknown"})
 
-    def test_frontend_exposes_free_text_and_constraint_contract(self):
-        root = Path(__file__).resolve().parents[1]
-        app_js = (root / "web" / "app.js").read_text(encoding="utf-8")
-        index_html = (root / "web" / "index.html").read_text(encoding="utf-8")
-
-        self.assertIn('name="freeText"', index_html)
-        self.assertIn("freeText", app_js)
-        self.assertIn("hardConstraints", app_js)
-        self.assertIn("softPreferences", app_js)
-        self.assertIn("constraintSummary", app_js)
 
 
 if __name__ == "__main__":

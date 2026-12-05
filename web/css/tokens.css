@@ -1,0 +1,241 @@
+/* ==========================================================================
+   TravelMind · 智慧旅行规划工作台样式表
+   设计语言：保留清透海洋蓝青主色 + 融合庭院美学衬线标题、毛玻璃层次、流光与弹性微动效
+   本地系统字体栈优先，零外链阻塞首屏；完整支持亮色 / 暗色双主题
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+  --font-sans: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
+
+  /* 主色调（保持原有清透蓝青色系） */
+  --blue: #1570a6;
+  --blue-strong: #0e5885;
+  --cyan: #20b8a8;
+  --cyan-soft: rgba(32, 184, 168, 0.14);
+  --mint: #d8f6ee;
+  --amber: #f4b45f;
+  --coral: #ff8d68;
+  --leaf: #16856a;
+  --rose: #cf3f56;
+  --gold: #d49b35;
+
+  /* 文本与表面令牌（亮色） */
+  --bg-page: #eaf4f2;
+  --ink: #102a43;
+  --ink-soft: #445f75;
+  --muted: #6c8398;
+  --line: rgba(16, 42, 67, 0.12);
+  --line-strong: rgba(16, 42, 67, 0.2);
+  --glass: rgba(255, 255, 255, 0.78);
+  --glass-strong: rgba(255, 255, 255, 0.92);
+  --surface: rgba(255, 255, 255, 0.86);
+  --surface-soft: rgba(255, 255, 255, 0.62);
+  --surface-muted: rgba(240, 248, 250, 0.85);
+  --input-bg: rgba(255, 255, 255, 0.92);
+  --chip-bg: rgba(216, 246, 238, 0.78);
+  --chip-ink: #0d665e;
+  --glass-border: rgba(255, 255, 255, 0.72);
+
+  /* 阴影与圆角 */
+  --shadow: 0 22px 58px rgba(13, 35, 58, 0.13);
+  --soft-shadow: 0 10px 30px rgba(13, 35, 58, 0.08);
+  --hover-shadow: 0 18px 42px rgba(15, 69, 101, 0.16);
+  --radius-sm: 10px;
+  --radius: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+
+  /* 动效曲线 */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --blue: #46a6e5;
+  --blue-strong: #2d8bc9;
+  --cyan: #2ad1be;
+  --cyan-soft: rgba(42, 209, 190, 0.16);
+  --mint: rgba(32, 184, 168, 0.2);
+  --amber: #f6c16b;
+  --coral: #ff9875;
+  --leaf: #34c399;
+  --rose: #f2647b;
+  --gold: #eab95c;
+
+  --bg-page: #07131e;
+  --ink: #e9f3f9;
+  --ink-soft: #b2c7d8;
+  --muted: #7f99ae;
+  --line: rgba(148, 197, 230, 0.15);
+  --line-strong: rgba(148, 197, 230, 0.28);
+  --glass: rgba(13, 29, 45, 0.78);
+  --glass-strong: rgba(16, 35, 54, 0.94);
+  --surface: rgba(18, 39, 60, 0.84);
+  --surface-soft: rgba(20, 44, 67, 0.62);
+  --surface-muted: rgba(14, 32, 50, 0.85);
+  --input-bg: rgba(11, 25, 40, 0.88);
+  --chip-bg: rgba(32, 184, 168, 0.18);
+  --chip-ink: #6ee7d8;
+  --glass-border: rgba(148, 197, 230, 0.16);
+
+  --shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+  --soft-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+  --hover-shadow: 0 20px 46px rgba(0, 0, 0, 0.5);
+}
+
+/* ===========================
+   基础重置与全局背景
+   =========================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.55;
+  overflow-x: clip;
+  background-color: var(--bg-page);
+  background-image:
+    radial-gradient(circle at 78% 8%, rgba(32, 184, 168, 0.2), transparent 32rem),
+    radial-gradient(circle at 12% 80%, rgba(244, 180, 95, 0.15), transparent 28rem),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(234, 244, 242, 0.94)),
+    url("https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=2000&q=80");
+  background-position: center top;
+  background-size: cover;
+  background-attachment: fixed;
+  transition: background-color 0.35s ease, color 0.3s ease;
+}
+
+html[data-theme="dark"] body {
+  background-image:
+    radial-gradient(circle at 78% 10%, rgba(32, 184, 168, 0.16), transparent 34rem),
+    radial-gradient(circle at 15% 82%, rgba(21, 112, 166, 0.22), transparent 30rem),
+    linear-gradient(180deg, rgba(6, 17, 28, 0.82), rgba(7, 19, 30, 0.96)),
+    url("https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=2000&q=80");
+}
+
+/* 庭院同款氛围漂浮光斑与点阵网格 */
+.ambient-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ambient-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(72px);
+  opacity: 0.48;
+  animation: floatOrb 10s ease-in-out infinite;
+}
+
+.ambient-orb--cyan {
+  top: 8%;
+  left: 12%;
+  width: 320px;
+  height: 320px;
+  background: rgba(32, 184, 168, 0.28);
+}
+
+.ambient-orb--amber {
+  right: 10%;
+  bottom: 14%;
+  width: 360px;
+  height: 360px;
+  background: rgba(244, 180, 95, 0.22);
+  animation-delay: -4s;
+}
+
+.ambient-grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.24;
+  background-image: radial-gradient(var(--line-strong) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+@keyframes floatOrb {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(0, -22px, 0) scale(1.05); }
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  flex-shrink: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* 自定义滚动条 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(108, 131, 152, 0.35);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(108, 131, 152, 0.55);
+}
+
+/* ===========================
+   毛玻璃面板与通用卡片基座
+   =========================== */
+.glass-panel,
+.result-card,
+.day-card,
+.activity-card,
+.mini-item,
+.weather-row,
+.advice-row,
+.basis-list span,
+.map-point,
+.followup-panel {
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: var(--glass);
+  box-shadow: var(--soft-shadow);
+  backdrop-filter: blur(18px) saturate(1.15);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+}
+

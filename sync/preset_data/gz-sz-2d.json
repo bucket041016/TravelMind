@@ -1,0 +1,1113 @@
+{
+  "id": "gz-sz-2d",
+  "title": "广州 → 深圳 · 2 天山海都市轻松游",
+  "subtitle": "高铁 35 分钟直达 · 南山湾区看海日落 + 人文艺术馆 + 地道粤式风味",
+  "tags": [
+    "2天1晚",
+    "预算 ¥800",
+    "地铁直达",
+    "精选示例"
+  ],
+  "plan": {
+    "plan_id": "preset-gz-sz-2d",
+    "version": 1,
+    "planning_mode": "preset_demo",
+    "llm_status": "preset",
+    "preferences": {
+      "originCity": "广州",
+      "destinationCity": "深圳",
+      "startDate": "2026-12-05",
+      "days": 2,
+      "travelers": 1,
+      "budget": 800,
+      "hotelLevel": "舒适",
+      "intercityModes": [
+        "rail",
+        "driving"
+      ],
+      "localModes": [
+        "transit",
+        "taxi",
+        "walking"
+      ],
+      "interests": [
+        "经典景点",
+        "美食",
+        "地方特色"
+      ],
+      "estimatedDistanceKm": 140,
+      "preferenceProfile": {
+        "pace": "轻松",
+        "maxTransferMinutes": 30,
+        "hotelStrategy": "近地铁枢纽",
+        "learnedHints": []
+      },
+      "freeText": "优先地铁附近，行程节奏轻松，包含南山湾区看海日落、人文艺术馆和地道粤式风味。",
+      "hardConstraints": [],
+      "softPreferences": [
+        "优先地铁附近",
+        "节奏轻松"
+      ]
+    },
+    "intercity_transport": {
+      "recommended": "rail",
+      "provider_status": "amap_route",
+      "notes": [
+        "广州南站 → 深圳北站 / 福田站高铁约 29-36 分钟，二等座参考约 ¥75（具体班次与余票以 12306 为准）。",
+        "自驾约 135 公里、耗时约 2 小时，广深高速周末车流较密，建议优先高铁。"
+      ],
+      "options": [
+        {
+          "mode": "rail",
+          "label": "火车",
+          "duration": "约 35 分钟",
+          "cost_reference": "约 ¥75 / 单程",
+          "recommended": true,
+          "summary": "广州南站至深圳北站/福田站班次密集，出站无缝换乘地铁最省心。"
+        },
+        {
+          "mode": "driving",
+          "label": "自驾",
+          "duration": "约 2 小时",
+          "cost_reference": "约 ¥130（油费+高速）",
+          "recommended": false,
+          "summary": "适合多人同行或携带大件行李，市区核心区停车费偏高。"
+        }
+      ]
+    },
+    "local_transport": {
+      "recommended_modes": [
+        "transit",
+        "walking",
+        "taxi"
+      ],
+      "notes": [
+        "南山/福田核心区地铁覆盖极密，两日行程严格按“Day 1 南山湾区 + Day 2 福田中心区”分片区编排，单段换乘均不超过 25 分钟。"
+      ],
+      "segments": [
+        {
+          "day": 1,
+          "from": "南头古城",
+          "to": "润园四季椰子鸡火锅(海岸城)",
+          "mode": "transit",
+          "duration": "约 22 分钟",
+          "distance": "5.1 公里",
+          "cost_estimate": 3,
+          "summary": "地铁 12 号线转 2/11 号线至后海站，出站直达海岸城商圈。"
+        },
+        {
+          "day": 1,
+          "from": "润园四季椰子鸡火锅(海岸城)",
+          "to": "华侨城创意文化园",
+          "mode": "transit",
+          "duration": "约 24 分钟",
+          "distance": "7.8 公里",
+          "cost_estimate": 4,
+          "summary": "地铁 2 号线至侨城北站 B 口步行 6 分钟即达创意园北区。"
+        },
+        {
+          "day": 1,
+          "from": "华侨城创意文化园",
+          "to": "深圳湾公园",
+          "mode": "taxi",
+          "duration": "约 14 分钟",
+          "distance": "5.5 公里",
+          "cost_estimate": 16,
+          "summary": "傍晚打车直达深圳湾公园日出剧场，赶在 17:15 前占据海滨日落机位。"
+        },
+        {
+          "day": 2,
+          "from": "蘩楼（华强北总店）",
+          "to": "深圳市当代艺术与城市规划馆",
+          "mode": "transit",
+          "duration": "约 16 分钟",
+          "distance": "3.2 公里",
+          "cost_estimate": 2,
+          "summary": "地铁 3 号线直达少年宫站 A2 口，出站即见艺术馆标志性钢结构外立面。"
+        },
+        {
+          "day": 2,
+          "from": "深圳市当代艺术与城市规划馆",
+          "to": "莲花山公园",
+          "mode": "walking",
+          "duration": "约 12 分钟",
+          "distance": "0.9 公里",
+          "cost_estimate": 0,
+          "summary": "沿市民中心空中连廊步行直达莲花山公园南门，全程绿荫连贯。"
+        }
+      ]
+    },
+    "weather": {
+      "广州": "广州2026-12-05天气（高德）：白天晴，夜间多云；气温 14~25°C；白天北风 1-3级。",
+      "深圳": "深圳2026-12-05天气（高德）：白天晴，夜间多云；气温 17~25°C；白天北风 1-3级。"
+    },
+    "weather_advice": {
+      "sun_protection": "常规防晒即可，按当天实际体感调整户外停留时间。",
+      "clothing": "穿舒适便于步行的衣物和鞋，早晚可按气温加减外套。",
+      "umbrella": "暂无明显降雨提示，可按需带轻便伞兼顾遮阳。",
+      "schedule_note": "天气总体可正常安排户外活动，保留 30-60 分钟机动时间即可。"
+    },
+    "hotels": {
+      "area_recommendation": "推荐入住福田车公庙/中洲湾或南山海岸城地铁枢纽片区，兼顾南山看海与福田人文动线。",
+      "provider_status": "amap_poi",
+      "recommended": {
+        "candidate_id": "preset-sz-hotel-1",
+        "name": "全季深圳福田中洲湾酒店",
+        "address": "滨河大道9285号中洲滨海商业中心二期1栋B座",
+        "district": "福田区",
+        "rating": 4.3,
+        "cost": 0,
+        "type": "住宿服务;宾馆酒店;宾馆酒店",
+        "location": {
+          "lng": 114.02911,
+          "lat": 22.527678
+        },
+        "photo_url": "https://store.is.autonavi.com/showpic/c5a4827cdb79e1c31eea5ae758ed356c",
+        "is_real_place": true,
+        "place_source": "amap_poi",
+        "estimated_price_per_night": 360,
+        "reason": "位于福田核心地铁枢纽旁，前往南山湾区与福田博物馆群均在 20 分钟内，性价比高。"
+      },
+      "candidates": [
+        {
+          "candidate_id": "preset-sz-hotel-1",
+          "name": "全季深圳福田中洲湾酒店",
+          "address": "滨河大道9285号中洲滨海商业中心二期1栋B座",
+          "district": "福田区",
+          "rating": 4.3,
+          "cost": 0,
+          "type": "住宿服务;宾馆酒店;宾馆酒店",
+          "location": {
+            "lng": 114.02911,
+            "lat": 22.527678
+          },
+          "photo_url": "https://store.is.autonavi.com/showpic/c5a4827cdb79e1c31eea5ae758ed356c",
+          "is_real_place": true,
+          "place_source": "amap_poi",
+          "estimated_price_per_night": 360,
+          "reason": "位于福田核心地铁枢纽旁，前往南山湾区与福田博物馆群均在 20 分钟内，性价比高。"
+        },
+        {
+          "candidate_id": "preset-sz-hotel-2",
+          "name": "深圳南山海岸城亚朵酒店",
+          "address": "南海大道2225号海王大厦A座1层",
+          "district": "南山区",
+          "rating": 4.3,
+          "cost": 0,
+          "type": "住宿服务;宾馆酒店;宾馆酒店",
+          "location": {
+            "lng": 113.926629,
+            "lat": 22.515797
+          },
+          "photo_url": "https://store.is.autonavi.com/showpic/3c6caff9a14883847b4d3d752754bc1b",
+          "is_real_place": true,
+          "place_source": "amap_poi",
+          "estimated_price_per_night": 410,
+          "reason": "紧邻海岸城与后海地铁站，步行可达深圳湾商圈，适合偏好南山海滨氛围的旅客。"
+        }
+      ]
+    },
+    "pois": {
+      "attractions": [
+        {
+          "candidate_id": "preset-sz-poi-1",
+          "name": "南头古城",
+          "address": "南头街道南头城社区深南大道12024号(南头古城地铁站C口)",
+          "district": "南山区",
+          "rating": 4.7,
+          "cost": 0,
+          "type": "风景名胜;风景名胜;风景名胜",
+          "location": {
+            "lng": 113.921429,
+            "lat": 22.543019
+          },
+          "photo_url": "https://store.is.autonavi.com/showpic/a54b02c639acf54dd7a6f6f28c5a2f6b",
+          "is_real_place": true,
+          "place_source": "amap_poi"
+        },
+        {
+          "candidate_id": "preset-sz-poi-2",
+          "name": "深圳湾公园",
+          "address": "滨海大道",
+          "district": "南山区",
+          "rating": 4.8,
+          "cost": 0,
+          "type": "风景名胜;公园广场;公园",
+          "location": {
+            "lng": 113.972602,
+            "lat": 22.518968
+          },
+          "photo_url": "https://store.is.autonavi.com/showpic/01097aeb2341fba5245e9211d7268f0d",
+          "is_real_place": true,
+          "place_source": "amap_poi"
+        },
+        {
+          "candidate_id": "preset-sz-poi-3",
+          "name": "华侨城创意文化园",
+          "address": "锦绣北街8号",
+          "district": "南山区",
+          "rating": 4.7,
+          "cost": 0,
+          "type": "商务住宅;产业园区;产业园区",
+          "location": {
+            "lng": 113.993477,
+            "lat": 22.537349
+          },
+          "photo_url": "https://store.is.autonavi.com/showpic/5dd6b816a4062c0fc8438f7ceb27854e",
+          "is_real_place": true,
+          "place_source": "amap_poi"
+        },
+        {
+          "candidate_id": "preset-sz-poi-4",
+          "name": "深圳市当代艺术与城市规划馆",
+          "address": "福中路184号(少年宫地铁站A2口步行130米)",
+          "district": "福田区",
+          "rating": 4.8,
+          "cost": 0,
+          "type": "科教文化服务;展览馆;展览馆",
+          "location": {
+            "lng": 114.061828,
+            "lat": 22.545783
+          },
+          "photo_url": "https://store.is.autonavi.com/showpic/b1d7e94d552a32fc7f08bc42bfeeeb03",
+          "is_real_place": true,
+          "place_source": "amap_poi"
+        },
+        {
+          "candidate_id": "preset-sz-poi-5",
+          "name": "莲花山公园",
+          "address": "红荔路6030号",
+          "district": "福田区",
+          "rating": 4.8,
+          "cost": 0,
+          "type": "风景名胜;公园广场;公园",
+          "location": {
+            "lng": 114.058673,
+            "lat": 22.553594
+          },
+          "photo_url": "https://aos-cdn-image.amap.com/sns/ugccomment/c59ff16b-a30e-40d4-8c83-58d0514c17db.jpg",
+          "is_real_place": true,
+          "place_source": "amap_poi"
+        },
+        {
+          "id": "南山博物馆-113.92389-22.53502",
+          "name": "南山博物馆",
+          "description": "（南山区，评分 4.7，科教文化服务）；地址：南山大道2093号(南头古城地铁站E4出口)",
+          "rating": 4.7,
+          "cost": 0,
+          "cost_estimate": 0,
+          "cost_source": "unknown_price",
+          "price_range": null,
+          "price_confidence": "unknown",
+          "cost_note": "高德未返回参考消费，价格待核实。",
+          "address": "南山大道2093号(南头古城地铁站E4出口)",
+          "type": "科教文化服务",
+          "location": {
+            "lng": 113.923887,
+            "lat": 22.535024
+          },
+          "photo_url": "https://store.is.autonavi.com/showpic/7a4bb5c93152ebed0000005023502422?type=pic",
+          "raw": "南山博物馆（南山区，评分 4.7，科教文化服务）；地址：南山大道2093号(南头古城地铁站E4出口)；坐标：113.923887,22.535024；图片：https://store.is.autonavi.com/showpic/7a4bb5c93152ebed0000005023502422?type=pic",
+          "stable_id": "南山博物馆-113.92389-22.53502",
+          "city": "深圳",
+          "category": "activity",
+          "is_real_place": true,
+          "is_suggestion": false,
+          "source": "amap_poi",
+          "source_meta": {
+            "provider": "amap_poi",
+            "status": "unknown",
+            "kind": "amap",
+            "confidence": "unknown",
+            "note": "事实字段由兼容解析器归一化；供应商实时状态仍需核实。"
+          },
+          "validation": {
+            "status": "valid",
+            "errors": []
+          },
+          "selection": {
+            "score": 62.2,
+            "reasons": [
+              "有效坐标",
+              "地址完整",
+              "评分4.7"
+            ],
+            "status": "selected"
+          },
+          "cluster_id": "cluster-2",
+          "cluster_name": "风景名胜片区",
+          "nearby_anchor": "风景名胜",
+          "candidate_id": "preset-sz-poi-6",
+          "district": "南山区"
+        }
+      ],
+      "foods": [
+        {
+          "candidate_id": "preset-sz-food-1",
+          "name": "润园四季椰子鸡火锅(海岸城)",
+          "address": "粤海街道海珠社区文心五路33号海岸城广场401",
+          "district": "南山区",
+          "rating": 4.7,
+          "cost": 115.0,
+          "type": "餐饮服务;中餐厅;火锅店",
+          "location": {
+            "lng": 113.935832,
+            "lat": 22.517072
+          },
+          "photo_url": "https://aos-comment.amap.com/B0HRVUT0LZ/comment/content_media_external_file_1000015245_ss__1762908673140_13955402.jpg",
+          "is_real_place": true,
+          "place_source": "amap_poi"
+        },
+        {
+          "candidate_id": "preset-sz-food-2",
+          "name": "蘩楼（华强北总店）",
+          "address": "振华路118号(华强北地铁站C口旁)",
+          "district": "福田区",
+          "rating": 4.8,
+          "cost": 90,
+          "type": "餐饮服务;中餐厅;广东菜(粤菜)",
+          "location": {
+            "lng": 114.083616,
+            "lat": 22.544708
+          },
+          "photo_url": "https://store.is.autonavi.com/query_pic?id=st03e57f37-9022-4de1-b62c-0c2a1cbb2a41&user=search&operate=original",
+          "is_real_place": true,
+          "place_source": "amap_poi"
+        },
+        {
+          "id": "潮发潮汕牛肉店-114.05984-22.53372",
+          "name": "潮发潮汕牛肉店",
+          "description": "(皇庭广场店)（福田区，评分 4.7，人均约 96.00 元，餐饮服务）；地址：福华三路118号皇庭广场L2层7、7A铺西门旁地铁1/4号线会展中心站C口步行530m",
+          "rating": 4.7,
+          "cost": 96.0,
+          "cost_estimate": 96,
+          "cost_source": "amap_cost",
+          "price_range": {
+            "min": 96.0,
+            "max": 96.0,
+            "currency": "CNY",
+            "unit": "person"
+          },
+          "price_confidence": "high",
+          "cost_note": "高德 POI 参考消费，不代表实时票价、库存或可预订价格。",
+          "address": "福华三路118号皇庭广场L2层7、7A铺西门旁地铁1/4号线会展中心站C口步行530m",
+          "type": "皇庭广场店",
+          "location": {
+            "lng": 114.05984,
+            "lat": 22.533716
+          },
+          "photo_url": "https://store.is.autonavi.com/query_pic?id=st2977e6af-02d3-4457-b69d-57bda4ab1518&user=search&operate=original",
+          "raw": "潮发潮汕牛肉店(皇庭广场店)（福田区，评分 4.7，人均约 96.00 元，餐饮服务）；地址：福华三路118号皇庭广场L2层7、7A铺西门旁地铁1/4号线会展中心站C口步行530m；坐标：114.059840,22.533716；图片：http://store.is.autonavi.com/query_pic?id=st2977e6af-02d3-4457-b69d-57bda4ab1518&user=search&operate=original",
+          "stable_id": "潮发潮汕牛肉店-114.05984-22.53372",
+          "city": "深圳",
+          "category": "activity",
+          "is_real_place": true,
+          "is_suggestion": false,
+          "source": "amap_poi",
+          "source_meta": {
+            "provider": "amap_poi",
+            "status": "unknown",
+            "kind": "amap",
+            "confidence": "high",
+            "note": "事实字段由兼容解析器归一化；供应商实时状态仍需核实。"
+          },
+          "validation": {
+            "status": "valid",
+            "errors": []
+          },
+          "selection": {
+            "score": 70.2,
+            "reasons": [
+              "有效坐标",
+              "地址完整",
+              "评分4.7",
+              "来源信息较完整"
+            ],
+            "status": "selected"
+          },
+          "cluster_id": "cluster-1",
+          "cluster_name": "风景名胜片区",
+          "nearby_anchor": "风景名胜",
+          "candidate_id": "preset-sz-food-3",
+          "district": "福田区"
+        },
+        {
+          "id": "点都德-113.93397-22.51863",
+          "name": "点都德",
+          "description": "(海岸城店)（南山区，评分 4.6，人均约 86.00 元，餐饮服务）；地址：海德二道天利中央广场A座3层",
+          "rating": 4.6,
+          "cost": 86.0,
+          "cost_estimate": 86,
+          "cost_source": "amap_cost",
+          "price_range": {
+            "min": 86.0,
+            "max": 86.0,
+            "currency": "CNY",
+            "unit": "person"
+          },
+          "price_confidence": "high",
+          "cost_note": "高德 POI 参考消费，不代表实时票价、库存或可预订价格。",
+          "address": "海德二道天利中央广场A座3层",
+          "type": "海岸城店",
+          "location": {
+            "lng": 113.933974,
+            "lat": 22.518629
+          },
+          "photo_url": "https://store.is.autonavi.com/showpic/0e70bc728aa69fe168ca09343de69980",
+          "raw": "点都德(海岸城店)（南山区，评分 4.6，人均约 86.00 元，餐饮服务）；地址：海德二道天利中央广场A座3层；坐标：113.933974,22.518629；图片：http://store.is.autonavi.com/showpic/0e70bc728aa69fe168ca09343de69980",
+          "stable_id": "点都德-113.93397-22.51863",
+          "city": "深圳",
+          "category": "food",
+          "is_real_place": true,
+          "is_suggestion": false,
+          "source": "amap_poi",
+          "source_meta": {
+            "provider": "amap_poi",
+            "status": "unknown",
+            "kind": "amap",
+            "confidence": "high",
+            "note": "事实字段由兼容解析器归一化；供应商实时状态仍需核实。"
+          },
+          "validation": {
+            "status": "valid",
+            "errors": []
+          },
+          "selection": {
+            "score": 69.6,
+            "reasons": [
+              "有效坐标",
+              "地址完整",
+              "评分4.6",
+              "来源信息较完整"
+            ],
+            "status": "selected"
+          },
+          "cluster_id": "cluster-2",
+          "cluster_name": "风景名胜片区",
+          "nearby_anchor": "风景名胜",
+          "candidate_id": "preset-sz-food-4",
+          "district": "福田区"
+        },
+        {
+          "id": "香港新发烧腊茶餐厅-114.13358-22.54810",
+          "name": "香港新发烧腊茶餐厅",
+          "description": "(凤凰路店)（罗湖区，评分 4.8，人均约 76.00 元，餐饮服务）；地址：黄贝街道新谊社区凤凰路10号凤山大厦西座凤凰路150号、152号",
+          "rating": 4.8,
+          "cost": 76.0,
+          "cost_estimate": 76,
+          "cost_source": "amap_cost",
+          "price_range": {
+            "min": 76.0,
+            "max": 76.0,
+            "currency": "CNY",
+            "unit": "person"
+          },
+          "price_confidence": "high",
+          "cost_note": "高德 POI 参考消费，不代表实时票价、库存或可预订价格。",
+          "address": "黄贝街道新谊社区凤凰路10号凤山大厦西座凤凰路150号、152号",
+          "type": "凤凰路店",
+          "location": {
+            "lng": 114.133584,
+            "lat": 22.5481
+          },
+          "photo_url": "https://store.is.autonavi.com/showpic/86c84358d5f59f40416905133697da39",
+          "raw": "香港新发烧腊茶餐厅(凤凰路店)（罗湖区，评分 4.8，人均约 76.00 元，餐饮服务）；地址：黄贝街道新谊社区凤凰路10号凤山大厦西座凤凰路150号、152号；坐标：114.133584,22.548100；图片：http://store.is.autonavi.com/showpic/86c84358d5f59f40416905133697da39",
+          "stable_id": "香港新发烧腊茶餐厅-114.13358-22.54810",
+          "city": "深圳",
+          "category": "food",
+          "is_real_place": true,
+          "is_suggestion": false,
+          "source": "amap_poi",
+          "source_meta": {
+            "provider": "amap_poi",
+            "status": "unknown",
+            "kind": "amap",
+            "confidence": "high",
+            "note": "事实字段由兼容解析器归一化；供应商实时状态仍需核实。"
+          },
+          "validation": {
+            "status": "valid",
+            "errors": []
+          },
+          "selection": {
+            "score": 70.8,
+            "reasons": [
+              "有效坐标",
+              "地址完整",
+              "评分4.8",
+              "来源信息较完整"
+            ],
+            "status": "selected"
+          },
+          "cluster_id": "cluster-1",
+          "cluster_name": "风景名胜片区",
+          "nearby_anchor": "风景名胜",
+          "candidate_id": "preset-sz-food-5",
+          "district": "福田区"
+        }
+      ],
+      "specialty_places": [
+        {
+          "candidate_id": "preset-sz-food-1",
+          "name": "润园四季椰子鸡火锅(海岸城)",
+          "address": "粤海街道海珠社区文心五路33号海岸城广场401",
+          "district": "南山区",
+          "rating": 4.7,
+          "cost": 115.0,
+          "type": "餐饮服务;中餐厅;火锅店",
+          "location": {
+            "lng": 113.935832,
+            "lat": 22.517072
+          },
+          "photo_url": "https://aos-comment.amap.com/B0HRVUT0LZ/comment/content_media_external_file_1000015245_ss__1762908673140_13955402.jpg",
+          "is_real_place": true,
+          "place_source": "amap_poi"
+        },
+        {
+          "id": "潮发潮汕牛肉店-114.05984-22.53372",
+          "name": "潮发潮汕牛肉店",
+          "description": "(皇庭广场店)（福田区，评分 4.7，人均约 96.00 元，餐饮服务）；地址：福华三路118号皇庭广场L2层7、7A铺西门旁地铁1/4号线会展中心站C口步行530m",
+          "rating": 4.7,
+          "cost": 96.0,
+          "cost_estimate": 96,
+          "cost_source": "amap_cost",
+          "price_range": {
+            "min": 96.0,
+            "max": 96.0,
+            "currency": "CNY",
+            "unit": "person"
+          },
+          "price_confidence": "high",
+          "cost_note": "高德 POI 参考消费，不代表实时票价、库存或可预订价格。",
+          "address": "福华三路118号皇庭广场L2层7、7A铺西门旁地铁1/4号线会展中心站C口步行530m",
+          "type": "皇庭广场店",
+          "location": {
+            "lng": 114.05984,
+            "lat": 22.533716
+          },
+          "photo_url": "https://store.is.autonavi.com/query_pic?id=st2977e6af-02d3-4457-b69d-57bda4ab1518&user=search&operate=original",
+          "raw": "潮发潮汕牛肉店(皇庭广场店)（福田区，评分 4.7，人均约 96.00 元，餐饮服务）；地址：福华三路118号皇庭广场L2层7、7A铺西门旁地铁1/4号线会展中心站C口步行530m；坐标：114.059840,22.533716；图片：http://store.is.autonavi.com/query_pic?id=st2977e6af-02d3-4457-b69d-57bda4ab1518&user=search&operate=original",
+          "stable_id": "潮发潮汕牛肉店-114.05984-22.53372",
+          "city": "深圳",
+          "category": "activity",
+          "is_real_place": true,
+          "is_suggestion": false,
+          "source": "amap_poi",
+          "source_meta": {
+            "provider": "amap_poi",
+            "status": "unknown",
+            "kind": "amap",
+            "confidence": "high",
+            "note": "事实字段由兼容解析器归一化；供应商实时状态仍需核实。"
+          },
+          "validation": {
+            "status": "valid",
+            "errors": []
+          },
+          "selection": {
+            "score": 70.2,
+            "reasons": [
+              "有效坐标",
+              "地址完整",
+              "评分4.7",
+              "来源信息较完整"
+            ],
+            "status": "selected"
+          },
+          "cluster_id": "cluster-1",
+          "cluster_name": "风景名胜片区",
+          "nearby_anchor": "风景名胜",
+          "candidate_id": "preset-sz-food-3",
+          "district": "福田区"
+        }
+      ]
+    },
+    "map": {
+      "provider_status": "amap_static",
+      "center": {
+        "lng": 114.003922,
+        "lat": 22.537213
+      },
+      "image_url": "/api/map-static?plan_id=preset-gz-sz-2d&markers=113.921429%2C22.543019%2C1%3B113.935832%2C22.517072%2C2%3B113.993477%2C22.537349%2C3%3B113.972602%2C22.518968%2C4%3B114.083616%2C22.544708%2C5%3B114.061828%2C22.545783%2C6%3B114.058673%2C22.553594%2C7&path=113.921429%2C22.543019%3B113.935832%2C22.517072%3B113.993477%2C22.537349%3B113.972602%2C22.518968%3B114.083616%2C22.544708%3B114.061828%2C22.545783%3B114.058673%2C22.553594&title=%E6%B7%B1%E5%9C%B32%E6%97%A5%E6%B8%B8",
+      "markers": [
+        {
+          "label": "1",
+          "title": "南头古城",
+          "name": "南头古城",
+          "day": 1,
+          "time": "上午",
+          "category": "activity",
+          "place_source": "amap_poi",
+          "location_source": "amap_poi",
+          "address": "南头街道南头城社区深南大道12024号(南头古城地铁站C口)",
+          "lng": 113.921429,
+          "lat": 22.543019
+        },
+        {
+          "label": "2",
+          "title": "润园四季椰子鸡火锅(海岸城)",
+          "name": "润园四季椰子鸡火锅(海岸城)",
+          "day": 1,
+          "time": "中午",
+          "category": "food",
+          "place_source": "amap_poi",
+          "location_source": "amap_poi",
+          "address": "粤海街道海珠社区文心五路33号海岸城广场401",
+          "lng": 113.935832,
+          "lat": 22.517072
+        },
+        {
+          "label": "3",
+          "title": "华侨城创意文化园",
+          "name": "华侨城创意文化园",
+          "day": 1,
+          "time": "下午",
+          "category": "activity",
+          "place_source": "amap_poi",
+          "location_source": "amap_poi",
+          "address": "锦绣北街8号",
+          "lng": 113.993477,
+          "lat": 22.537349
+        },
+        {
+          "label": "4",
+          "title": "深圳湾公园（海滨栈道看日落）",
+          "name": "深圳湾公园",
+          "day": 1,
+          "time": "傍晚",
+          "category": "activity",
+          "place_source": "amap_poi",
+          "location_source": "amap_poi",
+          "address": "滨海大道",
+          "lng": 113.972602,
+          "lat": 22.518968
+        },
+        {
+          "label": "5",
+          "title": "蘩楼（华强北总店）广式早茶",
+          "name": "蘩楼（华强北总店）",
+          "day": 2,
+          "time": "上午",
+          "category": "food",
+          "place_source": "amap_poi",
+          "location_source": "amap_poi",
+          "address": "振华路118号(华强北地铁站C口旁)",
+          "lng": 114.083616,
+          "lat": 22.544708
+        },
+        {
+          "label": "6",
+          "title": "深圳市当代艺术与城市规划馆",
+          "name": "深圳市当代艺术与城市规划馆",
+          "day": 2,
+          "time": "下午",
+          "category": "activity",
+          "place_source": "amap_poi",
+          "location_source": "amap_poi",
+          "address": "福中路184号(少年宫地铁站A2口步行130米)",
+          "lng": 114.061828,
+          "lat": 22.545783
+        },
+        {
+          "label": "7",
+          "title": "莲花山公园（山顶广场俯瞰福田 CBD）",
+          "name": "莲花山公园",
+          "day": 2,
+          "time": "下午",
+          "category": "activity",
+          "place_source": "amap_poi",
+          "location_source": "amap_poi",
+          "address": "红荔路6030号",
+          "lng": 114.058673,
+          "lat": 22.553594
+        }
+      ],
+      "path": [
+        "113.921429,22.543019",
+        "113.935832,22.517072",
+        "113.993477,22.537349",
+        "113.972602,22.518968",
+        "114.083616,22.544708",
+        "114.061828,22.545783",
+        "114.058673,22.553594"
+      ],
+      "notes": [
+        "已按 Day 1 南山湾区 → Day 2 福田中心区顺向串联，全程地铁/短途打车无跨区折返。"
+      ]
+    },
+    "itinerary_days": [
+      {
+        "day": 1,
+        "date": "2026-12-05",
+        "theme": "南山古城人文 + 创意街区 + 深圳湾海滨日落",
+        "items": [
+          {
+            "id": "preset-sz-d1-1",
+            "time": "上午",
+            "title": "南头古城",
+            "location": "南头古城",
+            "address": "南头街道南头城社区深南大道12024号(南头古城地铁站C口)",
+            "category": "activity",
+            "transport": "高铁抵深后地铁12号线中山公园站D口步行",
+            "duration": "2 小时",
+            "detail": "免费开放的千年岭南古城街区，融合古城墙遗址、独立咖啡馆与设计展览，上午光线通透适合漫步拍照。",
+            "cost_estimate": 0,
+            "cost_source": "free_or_no_ticket_default",
+            "is_real_place": true,
+            "place_source": "amap_poi",
+            "location_point": {
+              "lng": 113.921429,
+              "lat": 22.543019
+            },
+            "photo_url": "https://store.is.autonavi.com/showpic/a54b02c639acf54dd7a6f6f28c5a2f6b",
+            "map_included": true,
+            "map_label": "1"
+          },
+          {
+            "id": "preset-sz-d1-2",
+            "time": "中午",
+            "title": "润园四季椰子鸡火锅(海岸城)",
+            "location": "润园四季椰子鸡火锅(海岸城)",
+            "address": "粤海街道海珠社区文心五路33号海岸城广场401",
+            "category": "food",
+            "transport": "地铁12号线转2/11号线后海站",
+            "duration": "1.5 小时",
+            "detail": "深圳标志性清甜椰子鸡，青椰汁现煮文昌鸡搭配沙姜青桔蘸料与腊味煲仔饭，清爽解乏。",
+            "cost_estimate": 115,
+            "cost_source": "amap_poi_cost",
+            "is_real_place": true,
+            "place_source": "amap_poi",
+            "location_point": {
+              "lng": 113.935832,
+              "lat": 22.517072
+            },
+            "photo_url": "https://aos-comment.amap.com/B0HRVUT0LZ/comment/content_media_external_file_1000015245_ss__1762908673140_13955402.jpg",
+            "map_included": true,
+            "map_label": "2"
+          },
+          {
+            "id": "preset-sz-d1-3",
+            "time": "下午",
+            "title": "华侨城创意文化园",
+            "location": "华侨城创意文化园",
+            "address": "锦绣北街8号",
+            "category": "activity",
+            "transport": "地铁2号线侨城北站B口步行",
+            "duration": "1.5 小时",
+            "detail": "旧厂房改造而成的艺术设计聚落，红砖绿荫、旧天堂书店与独立画廊云集，节奏松弛惬意。",
+            "cost_estimate": 0,
+            "cost_source": "free_or_no_ticket_default",
+            "is_real_place": true,
+            "place_source": "amap_poi",
+            "location_point": {
+              "lng": 113.993477,
+              "lat": 22.537349
+            },
+            "photo_url": "https://store.is.autonavi.com/showpic/5dd6b816a4062c0fc8438f7ceb27854e",
+            "map_included": true,
+            "map_label": "3"
+          },
+          {
+            "id": "preset-sz-d1-4",
+            "time": "傍晚",
+            "title": "深圳湾公园（海滨栈道看日落）",
+            "location": "深圳湾公园",
+            "address": "滨海大道",
+            "category": "activity",
+            "transport": "打车约 14 分钟直达日出剧场",
+            "duration": "2 小时",
+            "detail": "建议 16:40 抵达海滨栈道，冬季还能偶遇迁徙红嘴鸥，吹着海风欣赏落日沉入深圳湾跨海大桥。",
+            "cost_estimate": 0,
+            "cost_source": "free_or_no_ticket_default",
+            "is_real_place": true,
+            "place_source": "amap_poi",
+            "location_point": {
+              "lng": 113.972602,
+              "lat": 22.518968
+            },
+            "photo_url": "https://store.is.autonavi.com/showpic/01097aeb2341fba5245e9211d7268f0d",
+            "map_included": true,
+            "map_label": "4"
+          },
+          {
+            "id": "preset-sz-d1-5",
+            "time": "晚上",
+            "title": "全季深圳福田中洲湾酒店",
+            "location": "全季深圳福田中洲湾酒店",
+            "address": "滨河大道9285号中洲滨海商业中心二期1栋B座",
+            "category": "hotel",
+            "transport": "地铁9号线直达下沙/车公庙片区",
+            "duration": "入住休息",
+            "detail": "近福田核心地铁枢纽，楼下商圈餐饮与夜宵丰富，早些休息养足次日精神。",
+            "cost_estimate": 360,
+            "cost_source": "amap_poi_estimate",
+            "is_real_place": true,
+            "place_source": "amap_poi",
+            "location_point": {
+              "lng": 114.02911,
+              "lat": 22.527678
+            },
+            "photo_url": "https://store.is.autonavi.com/showpic/c5a4827cdb79e1c31eea5ae758ed356c",
+            "map_included": false
+          }
+        ]
+      },
+      {
+        "day": 2,
+        "date": "2026-12-06",
+        "theme": "福田广式早茶 + 未来感艺术馆 + 莲花山俯瞰 CBD",
+        "items": [
+          {
+            "id": "preset-sz-d2-1",
+            "time": "上午",
+            "title": "蘩楼（华强北总店）广式早茶",
+            "location": "蘩楼（华强北总店）",
+            "address": "振华路118号(华强北地铁站C口旁)",
+            "category": "food",
+            "transport": "地铁7号线华强北/华强南站",
+            "duration": "1.5 小时",
+            "detail": "口碑极高的西关手工茶楼，香脆明虾红米肠、露笋鲜虾饺与金钱肚现点现蒸，建议 09:30 前到店避峰。",
+            "cost_estimate": 90,
+            "cost_source": "amap_poi_cost",
+            "is_real_place": true,
+            "place_source": "amap_poi",
+            "location_point": {
+              "lng": 114.083616,
+              "lat": 22.544708
+            },
+            "photo_url": "https://store.is.autonavi.com/query_pic?id=st03e57f37-9022-4de1-b62c-0c2a1cbb2a41&user=search&operate=original",
+            "map_included": true,
+            "map_label": "5"
+          },
+          {
+            "id": "preset-sz-d2-2",
+            "time": "下午",
+            "title": "深圳市当代艺术与城市规划馆",
+            "location": "深圳市当代艺术与城市规划馆",
+            "address": "福中路184号(少年宫地铁站A2口步行130米)",
+            "category": "activity",
+            "transport": "地铁3号线少年宫站A2口",
+            "duration": "2 小时",
+            "detail": "极具未来感的不锈钢云朵中庭建筑，常设深圳改革开放城市规划展与当代艺术特展（免费需提前在官方公众号预约，周一闭馆）。",
+            "cost_estimate": 0,
+            "cost_source": "free_or_no_ticket_default",
+            "is_real_place": true,
+            "place_source": "amap_poi",
+            "location_point": {
+              "lng": 114.061828,
+              "lat": 22.545783
+            },
+            "photo_url": "https://store.is.autonavi.com/showpic/b1d7e94d552a32fc7f08bc42bfeeeb03",
+            "map_included": true,
+            "map_label": "6"
+          },
+          {
+            "id": "preset-sz-d2-3",
+            "time": "下午",
+            "title": "莲花山公园（山顶广场俯瞰福田 CBD）",
+            "location": "莲花山公园",
+            "address": "红荔路6030号",
+            "category": "activity",
+            "transport": "市民中心空中连廊步行 12 分钟",
+            "duration": "1.5 小时",
+            "detail": "林荫步道坡度平缓约 20 分钟登顶，正面远眺市民中心与平安金融中心构成的深圳城市天际线。",
+            "cost_estimate": 0,
+            "cost_source": "free_or_no_ticket_default",
+            "is_real_place": true,
+            "place_source": "amap_poi",
+            "location_point": {
+              "lng": 114.058673,
+              "lat": 22.553594
+            },
+            "photo_url": "https://aos-cdn-image.amap.com/sns/ugccomment/c59ff16b-a30e-40d4-8c83-58d0514c17db.jpg",
+            "map_included": true,
+            "map_label": "7"
+          },
+          {
+            "id": "preset-sz-d2-4",
+            "time": "晚上",
+            "title": "深圳北站乘高铁返回广州",
+            "location": "深圳北站",
+            "address": "深圳市龙华区致远中路28号",
+            "category": "transfer",
+            "transport": "地铁4号线少年宫站直达深圳北站（约 22 分钟）",
+            "duration": "约 1 小时",
+            "detail": "从福田片区乘地铁 4 号线直达深圳北站，搭乘高铁约 35 分钟返回广州南站，结束轻松周末行。",
+            "cost_estimate": 75,
+            "cost_source": "rule_estimate",
+            "is_real_place": false,
+            "place_source": "system_rule",
+            "photo_url": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20400%20240%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230ea5e9%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2314b8a6%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22400%22%20height%3D%22240%22%20fill%3D%22url(%23g)%22/%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%2255%22%20r%3D%2268%22%20fill%3D%22rgba(255,255,255,0.12)%22/%3E%3Ctext%20x%3D%2228%22%20y%3D%22138%22%20fill%3D%22%23ffffff%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22700%22%3E%E9%AB%98%E9%93%81%20%C2%B7%20%E5%9F%8E%E9%99%85%E6%8E%A5%E9%A9%B3%3C/text%3E%3Ctext%20x%3D%2228%22%20y%3D%22170%22%20fill%3D%22rgba(255,255,255,0.88)%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%3ETravelMind%20%E8%B7%A8%E5%9F%8E%E5%87%BA%E8%A1%8C%3C/text%3E%3C/svg%3E",
+            "map_included": false
+          }
+        ]
+      }
+    ],
+    "budget": {
+      "total": 740,
+      "target_budget": 800,
+      "verdict": "within_budget",
+      "breakdown": {
+        "intercity_transport": 150,
+        "hotel": 360,
+        "food": 205,
+        "tickets": 0,
+        "local_transport": 25
+      },
+      "sources": {
+        "intercity_transport": "广深高铁往返参考价（¥75×2）",
+        "hotel": "舒适型地铁枢纽酒店 1 晚参考",
+        "food": "高德真实商户人均汇总（椰子鸡+早茶）",
+        "tickets": "精选免费开放景点（艺术馆免费预约）",
+        "local_transport": "深圳地铁 + 1 次短途打车估算"
+      },
+      "basis": [
+        "目标预算 ¥800，预估总花费 ¥740，结余 ¥60 可用于咖啡甜品。",
+        "两天核心景点均为高德高分免费开放场所，花销集中在住宿与两顿招牌粤味正餐。"
+      ]
+    },
+    "quality_review": {
+      "overall_score": 94,
+      "route_score": 95,
+      "pace_score": 93,
+      "cluster_score": 96,
+      "logic_score": 94,
+      "source": "deepseek",
+      "repaired": false,
+      "issues": [],
+      "fixes": [
+        "已按 Day 1 南山湾区、Day 2 福田中心区严格分日聚类，零跨区折返且全程贴合地铁枢纽。"
+      ],
+      "constraints": [],
+      "gate_violations": []
+    },
+    "rag_references": [
+      {
+        "chunk_id": "general_travel_tips#s1p1",
+        "doc_id": "general_travel_tips",
+        "title": "通用旅行节奏、交通衔接与预算避坑指南",
+        "section": "行程节奏控制标准",
+        "city": "通用",
+        "category": "通用策略",
+        "tags": [
+          "轻松",
+          "标准",
+          "紧凑",
+          "预算",
+          "交通",
+          "雨天替代",
+          "亲子",
+          "美食"
+        ],
+        "source": "TravelMind 内置攻略库",
+        "origin_type": "builtin",
+        "content": "- **轻松节奏**：每天核心游览点不超过 2 个，中午保留 1.5 小时用餐与休整时间，尽量避免 20:30 后远距离赶场，适合亲子、带长辈或周末放松。\n- **标准节奏**：每天 2 到 3 个同片区景点加 2 顿特色餐饮，相邻移动尽量控制在 30 到 45 分钟以内。\n- **紧凑节奏**：每天 3 到 4 个高密度节点，需提前做好门票预约和餐饮错峰取号，避免排队拖垮动线。",
+        "score": 32.293,
+        "retrieval_mode": "bm25_metadata",
+        "match_reasons": [
+          "匹配偏好：美食"
+        ],
+        "source_meta": {
+          "provider": "knowledge_base",
+          "status": "live",
+          "kind": "knowledge_base",
+          "confidence": "high",
+          "note": "来自 TravelMind 攻略知识库（RAG 混合检索），实操预约与营业时间请以现场为准。"
+        }
+      },
+      {
+        "chunk_id": "city_shenzhen#overview",
+        "doc_id": "city_shenzhen",
+        "title": "深圳官方策展城市攻略",
+        "section": "城市概览与片区划分",
+        "city": "深圳",
+        "category": "策展攻略",
+        "tags": [
+          "片区",
+          "动线",
+          "经典景点"
+        ],
+        "source": "TravelMind 策展城市知识库",
+        "origin_type": "builtin",
+        "content": "深圳是带状沿海城市，核心游览区集中在福田-罗湖老城、南山科技园-深圳湾和盐田-东部海滨三条线上，跨区移动以地铁为主，单日尽量只安排一个片区。\n- 南山区：深圳湾海滨、文创园与大型主题公园集中，夜景好，餐饮选择多。（适合：海滨散步、夜景、文创园、主题公园）\n- 福田区：市中心与政务文化区，博物馆、公园和地铁枢纽密集，住宿通达性最好。（适合：城市观景、博物馆、交通枢纽住宿）\n- 罗湖区：老深圳与口岸商圈，东门老街适合逛吃，去盐田和大鹏方向较近。（适合：逛吃、老城风貌、前往东部）\n- 盐田区：海滨栈道与海鲜酒楼集中，适合留给完整半天到一天。（适合：海滨栈道、海鲜、慢节奏）",
+        "score": 28.263,
+        "retrieval_mode": "bm25_metadata",
+        "match_reasons": [
+          "命中城市：深圳",
+          "匹配偏好：经典景点"
+        ],
+        "source_meta": {
+          "provider": "knowledge_base",
+          "status": "live",
+          "kind": "knowledge_base",
+          "confidence": "high",
+          "note": "来自 TravelMind 攻略知识库（RAG 混合检索），实操预约与营业时间请以现场为准。"
+        }
+      },
+      {
+        "chunk_id": "city_shenzhen#tips",
+        "doc_id": "city_shenzhen",
+        "title": "深圳官方策展城市攻略",
+        "section": "交通避坑与季节提示",
+        "city": "深圳",
+        "category": "策展攻略",
+        "tags": [
+          "避坑",
+          "交通",
+          "雨天替代",
+          "季节"
+        ],
+        "source": "TravelMind 策展城市知识库",
+        "origin_type": "builtin",
+        "content": "- 深圳地铁覆盖主要游览区，跨区优先地铁而非打车，晚高峰福田-南山走廊拥堵明显。\n- 多数博物馆周一闭馆，免费场馆需提前预约，节假日名额紧张。\n- 夏季 6-9 月午后多雷雨，户外项目安排在上午或傍晚更稳。\n- 前往大鹏、盐田等东部片区单程耗时明显更长，建议单独留一天。\n- 6-9月季节提示：高温多雷雨，午后尽量安排室内；备伞与防晒，关注台风预警。\n- 10-12月季节提示：气候最舒适，适合滨海徒步与全天户外；秋冬交替红树林候鸟增多。\n- 1-3月季节提示：偏凉少雨，适合城市漫步；海边风大，需带外套。",
+        "score": 22.808,
+        "retrieval_mode": "bm25_metadata",
+        "match_reasons": [
+          "命中城市：深圳"
+        ],
+        "source_meta": {
+          "provider": "knowledge_base",
+          "status": "live",
+          "kind": "knowledge_base",
+          "confidence": "high",
+          "note": "来自 TravelMind 攻略知识库（RAG 混合检索），实操预约与营业时间请以现场为准。"
+        }
+      },
+      {
+        "chunk_id": "general_travel_tips#s3p1",
+        "doc_id": "general_travel_tips",
+        "title": "通用旅行节奏、交通衔接与预算避坑指南",
+        "section": "预算优化与恶劣天气应急",
+        "city": "通用",
+        "category": "通用策略",
+        "tags": [
+          "轻松",
+          "标准",
+          "紧凑",
+          "预算",
+          "交通",
+          "雨天替代",
+          "亲子",
+          "美食"
+        ],
+        "source": "TravelMind 内置攻略库",
+        "origin_type": "builtin",
+        "content": "- **预算平衡**：优先利用免费但高质量的博物馆、滨海公园与历史街区平衡收费景区；午餐选本地小吃或老字号，晚餐安排 1 顿代表性正餐。\n- **雨天应急**：降低户外公园、海滩、骑行与登山权重，优先切换博物馆、美术馆、室内商业综合体或老街骑楼，接驳方式改为地铁或打车。\n- **高温防晒**：正午 12:00-15:00 避开露天暴走，把海滨和公园类观景安排在上午或 16:30 之后。",
+        "score": 19.924,
+        "retrieval_mode": "bm25_metadata",
+        "match_reasons": [
+          "匹配偏好：美食"
+        ],
+        "source_meta": {
+          "provider": "knowledge_base",
+          "status": "live",
+          "kind": "knowledge_base",
+          "confidence": "high",
+          "note": "来自 TravelMind 攻略知识库（RAG 混合检索），实操预约与营业时间请以现场为准。"
+        }
+      }
+    ],
+    "markdown": "# 广州 → 深圳 · 2 天山海都市轻松游（精选示例）\n\n> 本方案为 TravelMind 精选完整演示案例，所有景点、餐厅与酒店均附带高德真实坐标与实景图，支持直接进入「编辑行程」拖拽调序、对话微调或导出 Markdown / PDF。\n\n- **跨城交通**：广深高铁往返约 ¥150（单程约 35 分钟）\n- **预估总花销**：¥740 / 人（目标预算 ¥800，结余 ¥60）\n- **路线策略**：Day 1 专注南山山海文创 · Day 2 专注福田人文天际线\n\n## 第 1 天 · 南山古城人文 + 创意街区 + 深圳湾海滨日落\n1. **上午**：南头古城（免费，千年岭南古城与文创街区）\n2. **中午**：润园四季椰子鸡火锅（海岸城店，人均 ¥115）\n3. **下午**：华侨城创意文化园（免费，设计画廊与独立书店）\n4. **傍晚**：深圳湾公园（免费，海滨栈道赏跨海大桥日落）\n5. **晚上**：入住全季深圳福田中洲湾酒店（约 ¥360/晚）\n\n## 第 2 天 · 福田广式早茶 + 未来感艺术馆 + 莲花山俯瞰 CBD\n1. **上午**：蘩楼广式早茶（人均 ¥90，现蒸手工粤点）\n2. **下午**：深圳市当代艺术与城市规划馆（免费需预约）→ 步行至莲花山公园俯瞰福田 CBD\n3. **晚上**：地铁 4 号线直达深圳北站，乘高铁返回广州\n",
+    "trace": []
+  }
+}

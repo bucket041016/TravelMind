@@ -49,7 +49,7 @@ docs: 完善 README 启动说明
 .\.venv\Scripts\python.exe -m py_compile .\sync\fastmcp_server_streamhttp.py
 
 # 前端语法检查
-node --check .\web\app.js
+Get-ChildItem .\web\js\*.js,.\web\app.js,.\web\lucian-motion.js | ForEach-Object { node --check $_.FullName }
 
 # 如果改了后端逻辑，运行测试
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v

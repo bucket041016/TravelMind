@@ -1,0 +1,1111 @@
+{
+  "id": "cd-3d",
+  "title": "成都 · 3 天慢生活烟火漫步",
+  "subtitle": "大熊猫繁育基地错峰动线 + 人民公园盖碗茶 + 锦江夜色与巷弄川味",
+  "tags": [
+    "3天2晚",
+    "慢节奏",
+    "美食人文",
+    "精选示例"
+  ],
+  "plan": {
+    "plan_id": "preset-cd-3d",
+    "version": 1,
+    "planning_mode": "preset_demo",
+    "llm_status": "preset",
+    "preferences": {
+      "originCity": "重庆",
+      "destinationCity": "成都",
+      "startDate": "2026-12-05",
+      "days": 3,
+      "travelers": 1,
+      "budget": 1600,
+      "hotelLevel": "舒适",
+      "intercityModes": [
+        "rail"
+      ],
+      "localModes": [
+        "transit",
+        "taxi",
+        "walking"
+      ],
+      "interests": [
+        "经典景点",
+        "美食",
+        "博物馆"
+      ],
+      "estimatedDistanceKm": 310,
+      "preferenceProfile": {
+        "pace": "轻松",
+        "maxTransferMinutes": 40,
+        "hotelStrategy": "近地铁枢纽",
+        "learnedHints": []
+      },
+      "freeText": "慢节奏，想看大熊猫繁育研究基地（早场错峰）、去人民公园喝盖碗茶、感受锦江夜色与地道川菜火锅，不要赶场。",
+      "hardConstraints": [
+        "不要赶场"
+      ],
+      "softPreferences": [
+        "慢节奏",
+        "地道川菜火锅"
+      ]
+    },
+    "intercity_transport": {
+      "recommended": "rail",
+      "provider_status": "amap_route",
+      "notes": [
+        "成渝高铁高频发车，约 1 小时 15 分钟直达成都东站，二等座参考约 ¥154 / 单程（具体以 12306 为准）。"
+      ],
+      "options": [
+        {
+          "mode": "rail",
+          "label": "火车",
+          "duration": "约 75 分钟",
+          "cost_reference": "约 ¥154 / 单程",
+          "recommended": true,
+          "summary": "成都东站换乘地铁 2 号线约 18 分钟直达春熙路/太古里核心酒店片区。"
+        }
+      ]
+    },
+    "local_transport": {
+      "recommended_modes": [
+        "transit",
+        "taxi",
+        "walking"
+      ],
+      "notes": [
+        "成都市区地铁 2/3/4 号线串联顺畅；熊猫基地安排在 Day 2 早场，早高峰建议打车或地铁 3 号线转景区摆渡车。"
+      ],
+      "segments": [
+        {
+          "day": 1,
+          "from": "成都太古里亚朵S酒店",
+          "to": "鹤鸣茶社",
+          "mode": "transit",
+          "duration": "约 15 分钟",
+          "distance": "2.6 公里",
+          "cost_estimate": 2,
+          "summary": "地铁 2 号线春熙路站直达人民公园站 B 口，步行 3 分钟进入鹤鸣茶社。"
+        },
+        {
+          "day": 1,
+          "from": "蜀大侠火锅(春熙路旗舰店)",
+          "to": "九眼桥",
+          "mode": "walking",
+          "duration": "约 18 分钟",
+          "distance": "1.4 公里",
+          "cost_estimate": 0,
+          "summary": "沿锦江河畔绿道饭后慢走，一路欣赏合江亭与安顺廊桥夜景。"
+        },
+        {
+          "day": 2,
+          "from": "成都太古里亚朵S酒店",
+          "to": "成都大熊猫繁育研究基地",
+          "mode": "transit",
+          "duration": "约 40 分钟",
+          "distance": "14.5 公里",
+          "cost_estimate": 6,
+          "summary": "地铁 3 号线春熙路站至熊猫大道站 A 口，换乘景区直达摆渡车（¥2）直抵南门。"
+        },
+        {
+          "day": 2,
+          "from": "成都杜甫草堂博物馆",
+          "to": "陈麻婆豆腐(旗舰店)",
+          "mode": "walking",
+          "duration": "约 8 分钟",
+          "distance": "0.6 公里",
+          "cost_estimate": 0,
+          "summary": "出草堂北门沿青华路散步即达陈麻婆豆腐旗舰店，免去二次通勤。"
+        },
+        {
+          "day": 3,
+          "from": "成都武侯祠博物馆",
+          "to": "马旺子·川小馆(成都太古里店)",
+          "mode": "transit",
+          "duration": "约 20 分钟",
+          "distance": "3.8 公里",
+          "cost_estimate": 2,
+          "summary": "地铁 3 号线高升桥站直达春熙路站，步行至太古里片区享用川菜收尾。"
+        }
+      ]
+    },
+    "weather": {
+      "重庆": "重庆2026-12-05天气（高德）：白天晴，夜间晴；气温 11~20°C；白天西南风 1-3级。",
+      "成都": "成都2026-12-05天气（高德）：白天晴，夜间晴；气温 9~19°C；白天北风 1-3级。"
+    },
+    "weather_advice": {
+      "sun_protection": "常规防晒即可，按当天实际体感调整户外停留时间。",
+      "clothing": "穿舒适便于步行的衣物和鞋，早晚可按气温加减外套。",
+      "umbrella": "暂无明显降雨提示，可按需带轻便伞兼顾遮阳。",
+      "schedule_note": "天气总体可正常安排户外活动，保留 30-60 分钟机动时间即可。"
+    },
+    "hotels": {
+      "area_recommendation": "优先选择春熙路 / 太古里地铁 2/3 号线交汇处，前往熊猫基地、人民公园与成都东站均可一线直达。",
+      "provider_status": "amap_poi",
+      "recommended": {
+        "candidate_id": "preset-cd-hotel-1",
+        "name": "成都太古里亚朵S酒店",
+        "address": "东糠市街1号(太古里内)",
+        "district": "锦江区",
+        "rating": 4.6,
+        "cost": 0,
+        "type": "住宿服务;宾馆酒店;宾馆酒店",
+        "location": {
+          "lng": 104.084032,
+          "lat": 30.651207
+        },
+        "photo_url": "https://store.is.autonavi.com/showpic/2d908b464d31e44832ba54a93b82321d",
+        "is_real_place": true,
+        "place_source": "amap_poi",
+        "estimated_price_per_night": 390,
+        "reason": "地处春熙路/太古里核心商圈与地铁 2/3 号线换乘枢纽，夜间逛吃与前往各区均极便利。"
+      },
+      "candidates": [
+        {
+          "candidate_id": "preset-cd-hotel-1",
+          "name": "成都太古里亚朵S酒店",
+          "address": "东糠市街1号(太古里内)",
+          "district": "锦江区",
+          "rating": 4.6,
+          "cost": 0,
+          "type": "住宿服务;宾馆酒店;宾馆酒店",
+          "location": {
+            "lng": 104.084032,
+            "lat": 30.651207
+          },
+          "photo_url": "https://store.is.autonavi.com/showpic/2d908b464d31e44832ba54a93b82321d",
+          "is_real_place": true,
+          "place_source": "amap_poi",
+          "estimated_price_per_night": 390,
+          "reason": "地处春熙路/太古里核心商圈与地铁 2/3 号线换乘枢纽，夜间逛吃与前往各区均极便利。"
+        },
+        {
+          "candidate_id": "preset-cd-hotel-2",
+          "name": "全季酒店(成都春熙路IFS国金中心店)",
+          "address": "总府路8号",
+          "district": "锦江区",
+          "rating": 4.5,
+          "cost": 0,
+          "type": "住宿服务;宾馆酒店;经济型连锁酒店|购物服务;服装鞋帽皮具店;服装鞋帽皮具店",
+          "location": {
+            "lng": 104.079426,
+            "lat": 30.65738
+          },
+          "photo_url": "https://store.is.autonavi.com/showpic/36b9bfe2f1e4aa9b6aa49f3b21fe2cef",
+          "is_real_place": true,
+          "place_source": "amap_poi",
+          "estimated_price_per_night": 350,
+          "reason": "紧邻 IFS 国金中心与地铁口，安静舒适且高性价比。"
+        }
+      ]
+    },
+    "pois": {
+      "attractions": [
+        {
+          "candidate_id": "preset-cd-poi-1",
+          "name": "成都大熊猫繁育研究基地",
+          "address": "熊猫大道1375号",
+          "district": "成华区",
+          "rating": 4.8,
+          "cost": 55,
+          "type": "风景名胜;风景名胜;国家级景点",
+          "location": {
+            "lng": 104.138176,
+            "lat": 30.740573
+          },
+          "photo_url": "https://aos-comment.amap.com/B001C7WE5S/comment/content_media_external_file_40545_1767501720604_43994986.jpg",
+          "is_real_place": true,
+          "place_source": "amap_poi"
+        },
+        {
+          "candidate_id": "preset-cd-poi-2",
+          "name": "鹤鸣茶社",
+          "address": "祠堂街9号人民公园内(人民公园地铁站B口步行330米)",
+          "district": "青羊区",
+          "rating": 4.8,
+          "cost": 39.0,
+          "type": "餐饮服务;茶艺馆;茶艺馆",
+          "location": {
+            "lng": 104.058603,
+            "lat": 30.656882
+          },
+          "photo_url": "https://store.is.autonavi.com/showpic/cfd5fe25a7b3696ab038e9fc54fe6d1b",
+          "is_real_place": true,
+          "place_source": "amap_poi"
+        },
+        {
+          "candidate_id": "preset-cd-poi-3",
+          "name": "成都杜甫草堂博物馆",
+          "address": "青华路37号",
+          "district": "青羊区",
+          "rating": 4.8,
+          "cost": 50,
+          "type": "科教文化服务;博物馆;博物馆",
+          "location": {
+            "lng": 104.028514,
+            "lat": 30.660153
+          },
+          "photo_url": "https://store.is.autonavi.com/showpic/afa4c7dfa19bb60e18618913136bda7d",
+          "is_real_place": true,
+          "place_source": "amap_poi"
+        },
+        {
+          "candidate_id": "preset-cd-poi-4",
+          "name": "成都武侯祠博物馆",
+          "address": "武侯祠大街231号",
+          "district": "武侯区",
+          "rating": 4.8,
+          "cost": 50,
+          "type": "科教文化服务;博物馆;博物馆",
+          "location": {
+            "lng": 104.047992,
+            "lat": 30.646168
+          },
+          "photo_url": "https://store.is.autonavi.com/showpic/2a74b5da7192e4628a9bdcc368e002ac",
+          "is_real_place": true,
+          "place_source": "amap_poi"
+        },
+        {
+          "candidate_id": "preset-cd-poi-5",
+          "name": "成都太古里",
+          "address": "中纱帽街8号",
+          "district": "锦江区",
+          "rating": 4.9,
+          "cost": 0,
+          "type": "购物服务;商场;购物中心",
+          "location": {
+            "lng": 104.083809,
+            "lat": 30.653358
+          },
+          "photo_url": "https://store.is.autonavi.com/showpic/4E377E858534426097901E10EEAFCD8E",
+          "is_real_place": true,
+          "place_source": "amap_poi"
+        },
+        {
+          "candidate_id": "preset-cd-poi-6",
+          "name": "九眼桥",
+          "address": "锦江区",
+          "district": "锦江区",
+          "rating": 4.7,
+          "cost": 0,
+          "type": "地名地址信息;交通地名;桥",
+          "location": {
+            "lng": 104.08958,
+            "lat": 30.640332
+          },
+          "photo_url": "https://aos-comment.amap.com/B0FFGQ5RIP/comment/01A6D1C4_7FCF_48F3_A08E_7E2005E0C404_L0_001_800_53_1771817270646_65741005.jpg",
+          "is_real_place": true,
+          "place_source": "amap_poi"
+        }
+      ],
+      "foods": [
+        {
+          "candidate_id": "preset-cd-food-1",
+          "name": "蜀大侠火锅(春熙路旗舰店)",
+          "address": "上东大街6号春南商场2层(西南书城)",
+          "district": "锦江区",
+          "rating": 4.5,
+          "cost": 89.0,
+          "type": "餐饮服务;中餐厅;火锅店",
+          "location": {
+            "lng": 104.076018,
+            "lat": 30.654001
+          },
+          "photo_url": "https://store.is.autonavi.com/showpic/04b6a7ae94541905d6a782cf967bb34e",
+          "is_real_place": true,
+          "place_source": "amap_poi"
+        },
+        {
+          "candidate_id": "preset-cd-food-2",
+          "name": "陈麻婆豆腐(旗舰店)",
+          "address": "青华路10号附10-12号",
+          "district": "青羊区",
+          "rating": 4.7,
+          "cost": 71.0,
+          "type": "餐饮服务;中餐厅;四川菜(川菜)",
+          "location": {
+            "lng": 104.03418,
+            "lat": 30.662743
+          },
+          "photo_url": "https://store.is.autonavi.com/showpic/3cac9cc029050b65614797665be429f6",
+          "is_real_place": true,
+          "place_source": "amap_poi"
+        },
+        {
+          "candidate_id": "preset-cd-food-3",
+          "name": "马旺子·川小馆(成都太古里店)",
+          "address": "东糠市街1号(春熙路地铁站B口步行430米)",
+          "district": "锦江区",
+          "rating": 4.7,
+          "cost": 133.0,
+          "type": "餐饮服务;中餐厅;四川菜(川菜)",
+          "location": {
+            "lng": 104.083972,
+            "lat": 30.651319
+          },
+          "photo_url": "https://store.is.autonavi.com/showpic/d9241370ee8f3cbfebf382e7a1651a05",
+          "is_real_place": true,
+          "place_source": "amap_poi"
+        },
+        {
+          "id": "翠孃孃老火锅-104.07807-30.66131",
+          "name": "翠孃孃老火锅",
+          "description": "(春熙路老店)（锦江区，评分 4.7，人均约 102.00 元，餐饮服务）；地址：永兴巷15号附1号(熊猫邮局旁50米)",
+          "rating": 4.7,
+          "cost": 102.0,
+          "cost_estimate": 102,
+          "cost_source": "amap_cost",
+          "price_range": {
+            "min": 102.0,
+            "max": 102.0,
+            "currency": "CNY",
+            "unit": "person"
+          },
+          "price_confidence": "high",
+          "cost_note": "高德 POI 参考消费，不代表实时票价、库存或可预订价格。",
+          "address": "永兴巷15号附1号(熊猫邮局旁50米)",
+          "type": "春熙路老店",
+          "location": {
+            "lng": 104.078075,
+            "lat": 30.661312
+          },
+          "photo_url": "https://store.is.autonavi.com/showpic/88678c30257f9168423b01e063561dd0",
+          "raw": "翠孃孃老火锅(春熙路老店)（锦江区，评分 4.7，人均约 102.00 元，餐饮服务）；地址：永兴巷15号附1号(熊猫邮局旁50米)；坐标：104.078075,30.661312；图片：https://store.is.autonavi.com/showpic/88678c30257f9168423b01e063561dd0",
+          "stable_id": "翠孃孃老火锅-104.07807-30.66131",
+          "city": "成都",
+          "category": "food",
+          "is_real_place": true,
+          "is_suggestion": false,
+          "source": "amap_poi",
+          "source_meta": {
+            "provider": "amap_poi",
+            "status": "unknown",
+            "kind": "amap",
+            "confidence": "high",
+            "note": "事实字段由兼容解析器归一化；供应商实时状态仍需核实。"
+          },
+          "validation": {
+            "status": "valid",
+            "errors": []
+          },
+          "selection": {
+            "score": 70.2,
+            "reasons": [
+              "有效坐标",
+              "地址完整",
+              "评分4.7",
+              "来源信息较完整"
+            ],
+            "status": "selected"
+          },
+          "cluster_id": "cluster-3",
+          "cluster_name": "购物服务片区",
+          "nearby_anchor": "购物服务",
+          "candidate_id": "preset-cd-food-4",
+          "district": "锦江区"
+        },
+        {
+          "id": "陶德砂锅-104.02009-30.64765",
+          "name": "陶德砂锅",
+          "description": "(双楠店)（武侯区，评分 4.8，人均约 64.00 元，餐饮服务）；地址：置信路3号",
+          "rating": 4.8,
+          "cost": 64.0,
+          "cost_estimate": 64,
+          "cost_source": "amap_cost",
+          "price_range": {
+            "min": 64.0,
+            "max": 64.0,
+            "currency": "CNY",
+            "unit": "person"
+          },
+          "price_confidence": "high",
+          "cost_note": "高德 POI 参考消费，不代表实时票价、库存或可预订价格。",
+          "address": "置信路3号",
+          "type": "双楠店",
+          "location": {
+            "lng": 104.020088,
+            "lat": 30.647651
+          },
+          "photo_url": "https://aos-comment.amap.com/B0GUB6KHFZ/comment/3C621779_C137_41E5_8A15_21E05CA2D344_L0_001_2000_150_1758637745977_62906205.jpg",
+          "raw": "陶德砂锅(双楠店)（武侯区，评分 4.8，人均约 64.00 元，餐饮服务）；地址：置信路3号；坐标：104.020088,30.647651；图片：https://aos-comment.amap.com/B0GUB6KHFZ/comment/3C621779_C137_41E5_8A15_21E05CA2D344_L0_001_2000_150_1758637745977_62906205.jpg",
+          "stable_id": "陶德砂锅-104.02009-30.64765",
+          "city": "成都",
+          "category": "food",
+          "is_real_place": true,
+          "is_suggestion": false,
+          "source": "amap_poi",
+          "source_meta": {
+            "provider": "amap_poi",
+            "status": "unknown",
+            "kind": "amap",
+            "confidence": "high",
+            "note": "事实字段由兼容解析器归一化；供应商实时状态仍需核实。"
+          },
+          "validation": {
+            "status": "valid",
+            "errors": []
+          },
+          "selection": {
+            "score": 70.8,
+            "reasons": [
+              "有效坐标",
+              "地址完整",
+              "评分4.8",
+              "来源信息较完整"
+            ],
+            "status": "selected"
+          },
+          "cluster_id": "cluster-3",
+          "cluster_name": "购物服务片区",
+          "nearby_anchor": "购物服务",
+          "candidate_id": "preset-cd-food-5",
+          "district": "锦江区"
+        }
+      ],
+      "specialty_places": [
+        {
+          "candidate_id": "preset-cd-food-1",
+          "name": "蜀大侠火锅(春熙路旗舰店)",
+          "address": "上东大街6号春南商场2层(西南书城)",
+          "district": "锦江区",
+          "rating": 4.5,
+          "cost": 89.0,
+          "type": "餐饮服务;中餐厅;火锅店",
+          "location": {
+            "lng": 104.076018,
+            "lat": 30.654001
+          },
+          "photo_url": "https://store.is.autonavi.com/showpic/04b6a7ae94541905d6a782cf967bb34e",
+          "is_real_place": true,
+          "place_source": "amap_poi"
+        },
+        {
+          "id": "翠孃孃老火锅-104.07807-30.66131",
+          "name": "翠孃孃老火锅",
+          "description": "(春熙路老店)（锦江区，评分 4.7，人均约 102.00 元，餐饮服务）；地址：永兴巷15号附1号(熊猫邮局旁50米)",
+          "rating": 4.7,
+          "cost": 102.0,
+          "cost_estimate": 102,
+          "cost_source": "amap_cost",
+          "price_range": {
+            "min": 102.0,
+            "max": 102.0,
+            "currency": "CNY",
+            "unit": "person"
+          },
+          "price_confidence": "high",
+          "cost_note": "高德 POI 参考消费，不代表实时票价、库存或可预订价格。",
+          "address": "永兴巷15号附1号(熊猫邮局旁50米)",
+          "type": "春熙路老店",
+          "location": {
+            "lng": 104.078075,
+            "lat": 30.661312
+          },
+          "photo_url": "https://store.is.autonavi.com/showpic/88678c30257f9168423b01e063561dd0",
+          "raw": "翠孃孃老火锅(春熙路老店)（锦江区，评分 4.7，人均约 102.00 元，餐饮服务）；地址：永兴巷15号附1号(熊猫邮局旁50米)；坐标：104.078075,30.661312；图片：https://store.is.autonavi.com/showpic/88678c30257f9168423b01e063561dd0",
+          "stable_id": "翠孃孃老火锅-104.07807-30.66131",
+          "city": "成都",
+          "category": "food",
+          "is_real_place": true,
+          "is_suggestion": false,
+          "source": "amap_poi",
+          "source_meta": {
+            "provider": "amap_poi",
+            "status": "unknown",
+            "kind": "amap",
+            "confidence": "high",
+            "note": "事实字段由兼容解析器归一化；供应商实时状态仍需核实。"
+          },
+          "validation": {
+            "status": "valid",
+            "errors": []
+          },
+          "selection": {
+            "score": 70.2,
+            "reasons": [
+              "有效坐标",
+              "地址完整",
+              "评分4.7",
+              "来源信息较完整"
+            ],
+            "status": "selected"
+          },
+          "cluster_id": "cluster-3",
+          "cluster_name": "购物服务片区",
+          "nearby_anchor": "购物服务",
+          "candidate_id": "preset-cd-food-4",
+          "district": "锦江区"
+        },
+        {
+          "candidate_id": "preset-cd-food-3",
+          "name": "马旺子·川小馆(成都太古里店)",
+          "address": "东糠市街1号(春熙路地铁站B口步行430米)",
+          "district": "锦江区",
+          "rating": 4.7,
+          "cost": 133.0,
+          "type": "餐饮服务;中餐厅;四川菜(川菜)",
+          "location": {
+            "lng": 104.083972,
+            "lat": 30.651319
+          },
+          "photo_url": "https://store.is.autonavi.com/showpic/d9241370ee8f3cbfebf382e7a1651a05",
+          "is_real_place": true,
+          "place_source": "amap_poi"
+        }
+      ]
+    },
+    "map": {
+      "provider_status": "amap_static",
+      "center": {
+        "lng": 104.069609,
+        "lat": 30.664276
+      },
+      "image_url": "/api/map-static?plan_id=preset-cd-3d&markers=104.058603%2C30.656882%2C1%3B104.076018%2C30.654001%2C2%3B104.08958%2C30.640332%2C3%3B104.138176%2C30.740573%2C4%3B104.028514%2C30.660153%2C5%3B104.03418%2C30.662743%2C6%3B104.047992%2C30.646168%2C7%3B104.083809%2C30.653358%2C8&path=104.058603%2C30.656882%3B104.076018%2C30.654001%3B104.08958%2C30.640332%3B104.138176%2C30.740573%3B104.028514%2C30.660153%3B104.03418%2C30.662743%3B104.047992%2C30.646168%3B104.083809%2C30.653358&title=%E6%88%90%E9%83%BD3%E6%97%A5%E6%B8%B8",
+      "markers": [
+        {
+          "label": "1",
+          "title": "人民公园 · 鹤鸣茶社喝盖碗茶",
+          "name": "鹤鸣茶社",
+          "day": 1,
+          "time": "下午",
+          "category": "activity",
+          "place_source": "amap_poi",
+          "location_source": "amap_poi",
+          "address": "祠堂街9号人民公园内(人民公园地铁站B口步行330米)",
+          "lng": 104.058603,
+          "lat": 30.656882
+        },
+        {
+          "label": "2",
+          "title": "蜀大侠火锅(春熙路旗舰店)",
+          "name": "蜀大侠火锅(春熙路旗舰店)",
+          "day": 1,
+          "time": "晚上",
+          "category": "food",
+          "place_source": "amap_poi",
+          "location_source": "amap_poi",
+          "address": "上东大街6号春南商场2层(西南书城)",
+          "lng": 104.076018,
+          "lat": 30.654001
+        },
+        {
+          "label": "3",
+          "title": "九眼桥 · 锦江夜色漫步",
+          "name": "九眼桥",
+          "day": 1,
+          "time": "夜间",
+          "category": "activity",
+          "place_source": "amap_poi",
+          "location_source": "amap_poi",
+          "address": "锦江区",
+          "lng": 104.08958,
+          "lat": 30.640332
+        },
+        {
+          "label": "4",
+          "title": "成都大熊猫繁育研究基地（早场错峰）",
+          "name": "成都大熊猫繁育研究基地",
+          "day": 2,
+          "time": "上午",
+          "category": "activity",
+          "place_source": "amap_poi",
+          "location_source": "amap_poi",
+          "address": "熊猫大道1375号",
+          "lng": 104.138176,
+          "lat": 30.740573
+        },
+        {
+          "label": "5",
+          "title": "成都杜甫草堂博物馆",
+          "name": "成都杜甫草堂博物馆",
+          "day": 2,
+          "time": "下午",
+          "category": "activity",
+          "place_source": "amap_poi",
+          "location_source": "amap_poi",
+          "address": "青华路37号",
+          "lng": 104.028514,
+          "lat": 30.660153
+        },
+        {
+          "label": "6",
+          "title": "陈麻婆豆腐(旗舰店)",
+          "name": "陈麻婆豆腐(旗舰店)",
+          "day": 2,
+          "time": "晚上",
+          "category": "food",
+          "place_source": "amap_poi",
+          "location_source": "amap_poi",
+          "address": "青华路10号附10-12号",
+          "lng": 104.03418,
+          "lat": 30.662743
+        },
+        {
+          "label": "7",
+          "title": "成都武侯祠博物馆",
+          "name": "成都武侯祠博物馆",
+          "day": 3,
+          "time": "上午",
+          "category": "activity",
+          "place_source": "amap_poi",
+          "location_source": "amap_poi",
+          "address": "武侯祠大街231号",
+          "lng": 104.047992,
+          "lat": 30.646168
+        },
+        {
+          "label": "8",
+          "title": "成都太古里（川西古韵商圈漫步）",
+          "name": "成都太古里",
+          "day": 3,
+          "time": "下午",
+          "category": "activity",
+          "place_source": "amap_poi",
+          "location_source": "amap_poi",
+          "address": "中纱帽街8号",
+          "lng": 104.083809,
+          "lat": 30.653358
+        }
+      ],
+      "path": [
+        "104.058603,30.656882",
+        "104.076018,30.654001",
+        "104.08958,30.640332",
+        "104.138176,30.740573",
+        "104.028514,30.660153",
+        "104.03418,30.662743",
+        "104.047992,30.646168",
+        "104.083809,30.653358"
+      ],
+      "notes": [
+        "按 Day 1 锦江青羊慢生活 → Day 2 熊猫早场+草堂文化 → Day 3 武侯红墙+太古里收尾顺向编排。"
+      ]
+    },
+    "itinerary_days": [
+      {
+        "day": 1,
+        "date": "2026-12-05",
+        "theme": "抵达锦官城 · 人民公园盖碗茶与锦江夜色",
+        "items": [
+          {
+            "id": "preset-cd-d1-1",
+            "time": "中午",
+            "title": "成都太古里亚朵S酒店",
+            "location": "成都太古里亚朵S酒店",
+            "address": "东糠市街1号(太古里内)",
+            "category": "hotel",
+            "transport": "成都东站乘地铁2号线直达春熙路站",
+            "duration": "办理入住 / 寄存行李",
+            "detail": "放下行李轻装出发，酒店步行 3 分钟即达太古里与地铁口。",
+            "cost_estimate": 390,
+            "cost_source": "amap_poi_estimate",
+            "is_real_place": true,
+            "place_source": "amap_poi",
+            "location_point": {
+              "lng": 104.084032,
+              "lat": 30.651207
+            },
+            "photo_url": "https://store.is.autonavi.com/showpic/2d908b464d31e44832ba54a93b82321d",
+            "map_included": false
+          },
+          {
+            "id": "preset-cd-d1-2",
+            "time": "下午",
+            "title": "人民公园 · 鹤鸣茶社喝盖碗茶",
+            "location": "鹤鸣茶社",
+            "address": "祠堂街9号人民公园内(人民公园地铁站B口步行330米)",
+            "category": "activity",
+            "transport": "地铁2号线人民公园站B口步行3分钟",
+            "duration": "2 小时",
+            "detail": "百年湖畔露天老茶社，竹椅晒太阳、点一碗碧潭飘雪配瓜子，沉浸式感受成都人的松弛下午。",
+            "cost_estimate": 39,
+            "cost_source": "amap_poi_cost",
+            "is_real_place": true,
+            "place_source": "amap_poi",
+            "location_point": {
+              "lng": 104.058603,
+              "lat": 30.656882
+            },
+            "photo_url": "https://store.is.autonavi.com/showpic/cfd5fe25a7b3696ab038e9fc54fe6d1b",
+            "map_included": true,
+            "map_label": "1"
+          },
+          {
+            "id": "preset-cd-d1-3",
+            "time": "晚上",
+            "title": "蜀大侠火锅(春熙路旗舰店)",
+            "location": "蜀大侠火锅(春熙路旗舰店)",
+            "address": "上东大街6号春南商场2层(西南书城)",
+            "category": "food",
+            "transport": "地铁2号线返回春熙路站",
+            "duration": "1.5 小时",
+            "detail": "地道牛油火锅配鲜毛肚、一帅九将与手工红糖冰粉，微辣鸳鸯锅对各地游客都很友好。",
+            "cost_estimate": 89,
+            "cost_source": "amap_poi_cost",
+            "is_real_place": true,
+            "place_source": "amap_poi",
+            "location_point": {
+              "lng": 104.076018,
+              "lat": 30.654001
+            },
+            "photo_url": "https://store.is.autonavi.com/showpic/04b6a7ae94541905d6a782cf967bb34e",
+            "map_included": true,
+            "map_label": "2"
+          },
+          {
+            "id": "preset-cd-d1-4",
+            "time": "夜间",
+            "title": "九眼桥 · 锦江夜色漫步",
+            "location": "九眼桥",
+            "address": "锦江区",
+            "category": "activity",
+            "transport": "沿锦江河畔绿道步行约 18 分钟",
+            "duration": "1 小时",
+            "detail": "夜幕下安顺廊桥与锦江波光交相辉映，饭后吹风散步消食，尽享成都烟火夜色。",
+            "cost_estimate": 0,
+            "cost_source": "free_or_no_ticket_default",
+            "is_real_place": true,
+            "place_source": "amap_poi",
+            "location_point": {
+              "lng": 104.08958,
+              "lat": 30.640332
+            },
+            "photo_url": "https://aos-comment.amap.com/B0FFGQ5RIP/comment/01A6D1C4_7FCF_48F3_A08E_7E2005E0C404_L0_001_800_53_1771817270646_65741005.jpg",
+            "map_included": true,
+            "map_label": "3"
+          }
+        ]
+      },
+      {
+        "day": 2,
+        "date": "2026-12-06",
+        "theme": "大熊猫基地早场错峰 · 杜甫草堂诗意与川菜老字号",
+        "items": [
+          {
+            "id": "preset-cd-d2-1",
+            "time": "上午",
+            "title": "成都大熊猫繁育研究基地（早场错峰）",
+            "location": "成都大熊猫繁育研究基地",
+            "address": "熊猫大道1375号",
+            "category": "activity",
+            "transport": "地铁3号线熊猫大道站+景区摆渡车",
+            "duration": "3.5 小时",
+            "detail": "建议 08:00 前南门入园直奔幼年大熊猫别墅与太阳产房，08:30-10:30 是熊猫进食玩耍最活跃时段（需实名提前预约）。",
+            "cost_estimate": 55,
+            "cost_source": "amap_poi_cost",
+            "is_real_place": true,
+            "place_source": "amap_poi",
+            "location_point": {
+              "lng": 104.138176,
+              "lat": 30.740573
+            },
+            "photo_url": "https://aos-comment.amap.com/B001C7WE5S/comment/content_media_external_file_40545_1767501720604_43994986.jpg",
+            "map_included": true,
+            "map_label": "4"
+          },
+          {
+            "id": "preset-cd-d2-2",
+            "time": "下午",
+            "title": "成都杜甫草堂博物馆",
+            "location": "成都杜甫草堂博物馆",
+            "address": "青华路37号",
+            "category": "activity",
+            "transport": "地铁3号线转4号线草堂北路站",
+            "duration": "2 小时",
+            "detail": "红墙夹道、翠竹掩映茅屋故居，午后人流舒缓，听一曲古风漫步园林极具诗意。",
+            "cost_estimate": 50,
+            "cost_source": "amap_poi_cost",
+            "is_real_place": true,
+            "place_source": "amap_poi",
+            "location_point": {
+              "lng": 104.028514,
+              "lat": 30.660153
+            },
+            "photo_url": "https://store.is.autonavi.com/showpic/afa4c7dfa19bb60e18618913136bda7d",
+            "map_included": true,
+            "map_label": "5"
+          },
+          {
+            "id": "preset-cd-d2-3",
+            "time": "晚上",
+            "title": "陈麻婆豆腐(旗舰店)",
+            "location": "陈麻婆豆腐(旗舰店)",
+            "address": "青华路10号附10-12号",
+            "category": "food",
+            "transport": "出草堂北门步行 8 分钟即达",
+            "duration": "1.2 小时",
+            "detail": "百年非遗川菜老字号，必点招牌麻婆豆腐、宫保鸡丁与夫妻肺片，下饭极佳且免额外通勤。",
+            "cost_estimate": 71,
+            "cost_source": "amap_poi_cost",
+            "is_real_place": true,
+            "place_source": "amap_poi",
+            "location_point": {
+              "lng": 104.03418,
+              "lat": 30.662743
+            },
+            "photo_url": "https://store.is.autonavi.com/showpic/3cac9cc029050b65614797665be429f6",
+            "map_included": true,
+            "map_label": "6"
+          }
+        ]
+      },
+      {
+        "day": 3,
+        "date": "2026-12-07",
+        "theme": "武侯祠红墙竹影 · 太古里川味收尾与返程",
+        "items": [
+          {
+            "id": "preset-cd-d3-1",
+            "time": "上午",
+            "title": "成都武侯祠博物馆",
+            "location": "成都武侯祠博物馆",
+            "address": "武侯祠大街231号",
+            "category": "activity",
+            "transport": "地铁3号线高升桥站步行8分钟",
+            "duration": "2 小时",
+            "detail": "中国唯一君臣合祀祠庙，红墙竹影长廊上午顺光极出片，可顺道慢逛隔壁锦里古街。",
+            "cost_estimate": 50,
+            "cost_source": "amap_poi_cost",
+            "is_real_place": true,
+            "place_source": "amap_poi",
+            "location_point": {
+              "lng": 104.047992,
+              "lat": 30.646168
+            },
+            "photo_url": "https://store.is.autonavi.com/showpic/2a74b5da7192e4628a9bdcc368e002ac",
+            "map_included": true,
+            "map_label": "7"
+          },
+          {
+            "id": "preset-cd-d3-2",
+            "time": "中午",
+            "title": "马旺子·川小馆(成都太古里店)",
+            "location": "马旺子·川小馆(成都太古里店)",
+            "address": "东糠市街1号(春熙路地铁站B口步行430米)",
+            "category": "food",
+            "transport": "地铁3号线直达春熙路站步行",
+            "duration": "1.2 小时",
+            "detail": "米其林推荐百年眉山川菜，宫保茄香虾球、乐山甜皮鸭与毛血旺口碑出众，为成都之旅画上味觉句号。",
+            "cost_estimate": 133,
+            "cost_source": "amap_poi_cost",
+            "is_real_place": true,
+            "place_source": "amap_poi",
+            "location_point": {
+              "lng": 104.083972,
+              "lat": 30.651319
+            },
+            "photo_url": "https://store.is.autonavi.com/showpic/d9241370ee8f3cbfebf382e7a1651a05",
+            "map_included": false
+          },
+          {
+            "id": "preset-cd-d3-3",
+            "time": "下午",
+            "title": "成都太古里（川西古韵商圈漫步）",
+            "location": "成都太古里",
+            "address": "中纱帽街8号",
+            "category": "activity",
+            "transport": "餐后步行 4 分钟即达",
+            "duration": "1.2 小时",
+            "detail": "青瓦坡屋顶与大慈寺古刹相伴，顺路在酒店取行李，买份地道伴手礼后从容启程。",
+            "cost_estimate": 0,
+            "cost_source": "free_or_no_ticket_default",
+            "is_real_place": true,
+            "place_source": "amap_poi",
+            "location_point": {
+              "lng": 104.083809,
+              "lat": 30.653358
+            },
+            "photo_url": "https://store.is.autonavi.com/showpic/4E377E858534426097901E10EEAFCD8E",
+            "map_included": true,
+            "map_label": "8"
+          },
+          {
+            "id": "preset-cd-d3-4",
+            "time": "傍晚",
+            "title": "成都东站乘高铁返程",
+            "location": "成都东站",
+            "address": "成都市成华区邛崃山路333号",
+            "category": "transfer",
+            "transport": "地铁2号线春熙路站直达成都东站（约 18 分钟）",
+            "duration": "约 1.5 小时",
+            "detail": "地铁 2 号线直达成都东站，乘成渝高铁返回重庆，全程轻松不赶场。",
+            "cost_estimate": 154,
+            "cost_source": "rule_estimate",
+            "is_real_place": false,
+            "place_source": "system_rule",
+            "photo_url": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20400%20240%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230ea5e9%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2314b8a6%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22400%22%20height%3D%22240%22%20fill%3D%22url(%23g)%22/%3E%3Ccircle%20cx%3D%22320%22%20cy%3D%2255%22%20r%3D%2268%22%20fill%3D%22rgba(255,255,255,0.12)%22/%3E%3Ctext%20x%3D%2228%22%20y%3D%22138%22%20fill%3D%22%23ffffff%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22700%22%3E%E9%AB%98%E9%93%81%20%C2%B7%20%E5%9F%8E%E9%99%85%E6%8E%A5%E9%A9%B3%3C/text%3E%3Ctext%20x%3D%2228%22%20y%3D%22170%22%20fill%3D%22rgba(255,255,255,0.88)%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%3ETravelMind%20%E8%B7%A8%E5%9F%8E%E5%87%BA%E8%A1%8C%3C/text%3E%3C/svg%3E",
+            "map_included": false
+          }
+        ]
+      }
+    ],
+    "budget": {
+      "total": 1595,
+      "target_budget": 1600,
+      "verdict": "within_budget",
+      "breakdown": {
+        "intercity_transport": 308,
+        "hotel": 780,
+        "food": 332,
+        "tickets": 155,
+        "local_transport": 20
+      },
+      "sources": {
+        "intercity_transport": "成渝高铁往返参考价（¥154×2）",
+        "hotel": "春熙路/太古里舒适型酒店 2 晚参考（¥390×2）",
+        "food": "高德真实商户人均汇总（盖碗茶+火锅+麻婆豆腐+马旺子）",
+        "tickets": "熊猫基地 ¥55 + 杜甫草堂 ¥50 + 武侯祠 ¥50",
+        "local_transport": "成都地铁 + 熊猫基地摆渡车估算"
+      },
+      "basis": [
+        "3 天 2 晚预估总花销 ¥1,595，稳稳控制在 ¥1,600 预算线内。",
+        "每日主活动控制在 2-3 个高分实景地标，餐饮全部就近衔接，拒绝赶场。"
+      ]
+    },
+    "quality_review": {
+      "overall_score": 95,
+      "route_score": 94,
+      "pace_score": 96,
+      "cluster_score": 95,
+      "logic_score": 95,
+      "source": "deepseek",
+      "repaired": false,
+      "issues": [],
+      "fixes": [
+        "大熊猫基地严格安排在 Day 2 08:00 早场错峰，青羊草堂与陈麻婆豆腐步行衔接，零折返。"
+      ],
+      "constraints": [],
+      "gate_violations": []
+    },
+    "rag_references": [
+      {
+        "chunk_id": "city_chengdu#overview",
+        "doc_id": "city_chengdu",
+        "title": "成都官方策展城市攻略",
+        "section": "城市概览与片区划分",
+        "city": "成都",
+        "category": "策展攻略",
+        "tags": [
+          "片区",
+          "动线",
+          "经典景点"
+        ],
+        "source": "TravelMind 策展城市知识库",
+        "origin_type": "builtin",
+        "content": "成都是平原城市，生活节奏慢，美食是主线；游览集中在武侯祠-宽窄巷子老城、杜甫草堂-浣花溪和大熊猫基地三条线，市区景点之间地铁通达。\n- 青羊区：宽窄巷子、杜甫草堂与浣花溪所在，老城文化核心。（适合：老城漫步、诗意景点、茶馆）\n- 武侯区：武侯祠、锦里与玉林路一带，三国主题与市井餐饮并存。（适合：三国主题、小吃、夜生活）\n- 成华区：大熊猫繁育基地与东郊记忆所在，亲子与文创为主。（适合：熊猫、亲子、文创园）",
+        "score": 48.257,
+        "retrieval_mode": "bm25_metadata",
+        "match_reasons": [
+          "命中城市：成都",
+          "匹配偏好：经典景点、美食"
+        ],
+        "source_meta": {
+          "provider": "knowledge_base",
+          "status": "live",
+          "kind": "knowledge_base",
+          "confidence": "high",
+          "note": "来自 TravelMind 攻略知识库（RAG 混合检索），实操预约与营业时间请以现场为准。"
+        }
+      },
+      {
+        "chunk_id": "city_chengdu#scenic_1",
+        "doc_id": "city_chengdu",
+        "title": "成都官方策展城市攻略",
+        "section": "核心景点玩法与预约避坑",
+        "city": "成都",
+        "category": "策展攻略",
+        "tags": [
+          "经典景点",
+          "海边",
+          "拍照",
+          "预约",
+          "公园"
+        ],
+        "source": "TravelMind 策展城市知识库",
+        "origin_type": "builtin",
+        "content": "- 大熊猫繁育研究基地：成华区；建议 半天；最佳时段：开园即入，8-10 点熊猫最活跃；预约：需提前实名购票，节假日极紧张；圈养大熊猫的主要展示地，上午活跃度最高；园区大，月亮产房与太阳产房是热门点；午後熊猫多睡觉，体验明显下降；雨天部分室外区域关闭，需预留室内备选。\n- 宽窄巷子：青羊区；建议 1.5-2.5 小时；最佳时段：下午到夜间；预约：街区免费进入；清代兵丁胡同改造的三条并行街区；院落、茶馆与小吃集中，适合傍晚慢逛；商业化重、价格偏高；适合体验氛围，正餐建议去玉林或奎星楼街。\n- 杜甫草堂：青羊区；建议 1.5-2.5 小时；最佳时段：上午；预约：需购票；诗圣故居复建的园林式博物馆；与浣花溪公园相邻，可一并步行游览；园林内植被茂密、湿度高，夏季蚊虫多；雨天可在茅屋与展厅间避雨。\n- 武侯祠：武侯区；建议 1.5-2.5 小时；最佳时段：上午或下午；预约：需购票；三国遗迹与祠庙园林，红墙竹影是经典拍照点；与锦里古街一墙之隔，可连成一线；红墙夹道空间窄，高峰需排队拍照；锦里夜间人多，注意随身物品。",
+        "score": 47.438,
+        "retrieval_mode": "bm25_metadata",
+        "match_reasons": [
+          "命中城市：成都",
+          "匹配偏好：经典景点、博物馆"
+        ],
+        "source_meta": {
+          "provider": "knowledge_base",
+          "status": "live",
+          "kind": "knowledge_base",
+          "confidence": "high",
+          "note": "来自 TravelMind 攻略知识库（RAG 混合检索），实操预约与营业时间请以现场为准。"
+        }
+      },
+      {
+        "chunk_id": "general_travel_tips#s1p1",
+        "doc_id": "general_travel_tips",
+        "title": "通用旅行节奏、交通衔接与预算避坑指南",
+        "section": "行程节奏控制标准",
+        "city": "通用",
+        "category": "通用策略",
+        "tags": [
+          "轻松",
+          "标准",
+          "紧凑",
+          "预算",
+          "交通",
+          "雨天替代",
+          "亲子",
+          "美食"
+        ],
+        "source": "TravelMind 内置攻略库",
+        "origin_type": "builtin",
+        "content": "- **轻松节奏**：每天核心游览点不超过 2 个，中午保留 1.5 小时用餐与休整时间，尽量避免 20:30 后远距离赶场，适合亲子、带长辈或周末放松。\n- **标准节奏**：每天 2 到 3 个同片区景点加 2 顿特色餐饮，相邻移动尽量控制在 30 到 45 分钟以内。\n- **紧凑节奏**：每天 3 到 4 个高密度节点，需提前做好门票预约和餐饮错峰取号，避免排队拖垮动线。",
+        "score": 29.149,
+        "retrieval_mode": "bm25_metadata",
+        "match_reasons": [
+          "匹配偏好：美食"
+        ],
+        "source_meta": {
+          "provider": "knowledge_base",
+          "status": "live",
+          "kind": "knowledge_base",
+          "confidence": "high",
+          "note": "来自 TravelMind 攻略知识库（RAG 混合检索），实操预约与营业时间请以现场为准。"
+        }
+      },
+      {
+        "chunk_id": "general_travel_tips#s3p1",
+        "doc_id": "general_travel_tips",
+        "title": "通用旅行节奏、交通衔接与预算避坑指南",
+        "section": "预算优化与恶劣天气应急",
+        "city": "通用",
+        "category": "通用策略",
+        "tags": [
+          "轻松",
+          "标准",
+          "紧凑",
+          "预算",
+          "交通",
+          "雨天替代",
+          "亲子",
+          "美食"
+        ],
+        "source": "TravelMind 内置攻略库",
+        "origin_type": "builtin",
+        "content": "- **预算平衡**：优先利用免费但高质量的博物馆、滨海公园与历史街区平衡收费景区；午餐选本地小吃或老字号，晚餐安排 1 顿代表性正餐。\n- **雨天应急**：降低户外公园、海滩、骑行与登山权重，优先切换博物馆、美术馆、室内商业综合体或老街骑楼，接驳方式改为地铁或打车。\n- **高温防晒**：正午 12:00-15:00 避开露天暴走，把海滨和公园类观景安排在上午或 16:30 之后。",
+        "score": 15.585,
+        "retrieval_mode": "bm25_metadata",
+        "match_reasons": [
+          "匹配偏好：美食、博物馆"
+        ],
+        "source_meta": {
+          "provider": "knowledge_base",
+          "status": "live",
+          "kind": "knowledge_base",
+          "confidence": "high",
+          "note": "来自 TravelMind 攻略知识库（RAG 混合检索），实操预约与营业时间请以现场为准。"
+        }
+      }
+    ],
+    "markdown": "# 成都 · 3 天慢生活烟火漫步（精选示例）\n\n> 本方案为 TravelMind 精选完整演示案例，所有景点、茶社、川菜名店与酒店均附带高德真实坐标与实景图，支持直接编辑行程、地图联动与导出 Markdown / PDF。\n\n- **跨城交通**：成渝高铁往返约 ¥308（单程约 75 分钟）\n- **预估总花销**：¥1,595 / 人（目标预算 ¥1,600，预算内）\n- **行程节奏**：轻松慢游 · 每日核心景点不超过 2-3 处\n\n## 第 1 天 · 抵达锦官城 · 人民公园盖碗茶与锦江夜色\n1. **中午**：入住成都太古里亚朵 S 酒店（约 ¥390/晚，地铁 2/3 号线枢纽）\n2. **下午**：人民公园 · 鹤鸣茶社喝盖碗茶（人均 ¥39）\n3. **晚上**：蜀大侠火锅（春熙路旗舰店，人均 ¥89）\n4. **夜间**：九眼桥 · 锦江夜色漫步（免费）\n\n## 第 2 天 · 大熊猫基地早场错峰 · 杜甫草堂诗意与川菜老字号\n1. **上午**：成都大熊猫繁育研究基地早场（门票 ¥55，08:30-10:30 活跃期）\n2. **下午**：成都杜甫草堂博物馆（门票 ¥50，竹林红墙）\n3. **晚上**：陈麻婆豆腐旗舰店（人均 ¥71，出草堂步行 8 分钟）\n\n## 第 3 天 · 武侯祠红墙竹影 · 太古里川味收尾与返程\n1. **上午**：成都武侯祠博物馆（门票 ¥50）\n2. **中午**：马旺子·川小馆（太古里店，人均 ¥133）\n3. **下午**：成都太古里漫步 → 地铁 2 号线直达成都东站乘高铁返程\n",
+    "trace": []
+  }
+}
