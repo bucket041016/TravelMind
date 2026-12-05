@@ -672,7 +672,7 @@ html[data-theme="dark"] .icon-sun {
   color: var(--ink);
 }
 
-.hero-headline span {
+.hero-headline .hero-headline-accent {
   background: linear-gradient(120deg, var(--blue), var(--cyan));
   -webkit-background-clip: text;
   background-clip: text;

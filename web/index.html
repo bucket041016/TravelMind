@@ -13,13 +13,16 @@
             window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
           var theme = saved === "dark" || (!saved && prefersDark) ? "dark" : "light";
           document.documentElement.setAttribute("data-theme", theme);
+          document.documentElement.classList.add("lx-motion");
         } catch (e) {
           document.documentElement.setAttribute("data-theme", "light");
+          document.documentElement.classList.add("lx-motion");
         }
       })();
     </script>
     <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css?v=1.9.4" />
     <link rel="stylesheet" href="/static/styles.css?v=phase54-ui1" />
+    <link rel="stylesheet" href="/static/lucian-motion.css?v=lux2" />
   </head>
   <body class="travelmind-v2">
     <div class="ambient-backdrop" aria-hidden="true">
@@ -86,9 +89,12 @@
               <span class="hero-pill-dot"></span>
               <span>多智能体协同 · 高德真实地理数据</span>
             </div>
-            <h2 class="hero-headline">
-              把心之所向，<br />
-              <span>变成可即刻出发的旅程</span>
+            <h2 class="hero-headline u237" id="heroHeadline">
+              <span class="u237-ln"><span class="u237-in" style="--i: 0">把心之所向，</span></span>
+              <span class="u237-ln"><span class="u237-in hero-headline-accent" style="--i: 1">变成可即刻出发的旅程</span></span>
+              <svg class="u237-u" viewBox="0 0 210 22" aria-hidden="true" preserveAspectRatio="none">
+                <path d="M3 14c30-8 62-9 96-5s70 6 108-4" />
+              </svg>
             </h2>
             <p class="hero-lead">
               输入出发地、目的地与偏好，TravelMind 自动串联跨城交通、天气穿衣、真实景点美食、片区住宿与预算评估，支持自由拖拽编辑与对话微调。
@@ -904,5 +910,6 @@
 
     <script src="/static/vendor/leaflet/leaflet.js?v=1.9.4"></script>
     <script src="/static/app.js?v=phase54-ui1"></script>
+    <script src="/static/lucian-motion.js?v=lux2"></script>
   </body>
 </html>

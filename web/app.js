@@ -2910,6 +2910,10 @@ function observeResultSections() {
 
 function enhanceRenderedResult(options = {}) {
   observeResultSections();
+  const hasLucian = Boolean(window.LucianMotion && typeof window.LucianMotion.enhancePlan === "function");
+  if (hasLucian) {
+    window.LucianMotion.enhancePlan(planResult, { animate: Boolean(options.animate) });
+  }
   if (!options.animate) return;
   const blocks = planResult.querySelectorAll(
     ".overview-hero, .route-options-panel, .signal-card, .map-card, .day-card, .recommendation-card, .rag-card",
@@ -2918,6 +2922,7 @@ function enhanceRenderedResult(options = {}) {
     el.classList.add("stagger-item");
     el.style.setProperty("--stagger-delay", `${Math.min(idx * 45, 360)}ms`);
   });
+  if (hasLucian) return;
   const moneyNode = planResult.querySelector("[data-countup-money]");
   if (moneyNode) {
     const val = Number(moneyNode.dataset.countupMoney);
@@ -5349,13 +5354,20 @@ document.addEventListener("click", (event) => {
 // 明暗主题切换
 if (themeToggleButton) {
   themeToggleButton.addEventListener("click", () => {
-    const root = document.documentElement;
-    const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-    root.setAttribute("data-theme", next);
-    try {
-      localStorage.setItem(themeStorageKey, next);
-    } catch (err) {
-      /* ignore */
+    const applyTheme = () => {
+      const root = document.documentElement;
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try {
+        localStorage.setItem(themeStorageKey, next);
+      } catch (err) {
+        /* ignore */
+      }
+    };
+    if (window.LucianMotion && typeof window.LucianMotion.toggleThemeWithReveal === "function") {
+      window.LucianMotion.toggleThemeWithReveal(themeToggleButton, applyTheme);
+    } else {
+      applyTheme();
     }
   });
 }

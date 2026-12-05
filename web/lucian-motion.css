@@ -1,0 +1,509 @@
+/* ==========================================================================
+   TravelMind · Lucian UX/UI 动效增强样式表
+   覆盖首页（#219 / #237 / #228）与方案结果页（#370 / #098 / #461 / #228）
+   ========================================================================== */
+
+/* Lucian UX/UI Prompt theme tokens · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/ */
+:root {
+  --ux-page: var(--bg-page);
+  --ux-surface: var(--surface);
+  --ux-surface-2: var(--surface-soft);
+  --ux-surface-3: var(--surface-muted);
+  --ux-ink: var(--ink);
+  --ux-ink-2: var(--ink-soft);
+  --ux-ink-3: var(--muted);
+  --ux-line: var(--line);
+  --ux-line-2: var(--line-strong);
+  --ux-accent: var(--cyan);
+  --ux-accent-2: var(--blue);
+  --ux-accent-soft: var(--cyan-soft);
+  --ux-mint: var(--leaf);
+  --ux-danger: var(--rose);
+  --ux-shadow: rgba(13, 35, 58, 0.14);
+  --ux-shadow-strong: rgba(13, 35, 58, 0.28);
+  --ux-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ux-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+  --u228-a: 32, 184, 168;
+  --u228-b: 21, 112, 166;
+}
+
+html[data-theme="dark"] {
+  --ux-shadow: rgba(0, 0, 0, 0.42);
+  --ux-shadow-strong: rgba(0, 0, 0, 0.68);
+  --u228-a: 42, 209, 190;
+  --u228-b: 70, 166, 229;
+}
+
+/* ==========================================================================
+   #219 Circular-reveal dark mode
+   Lucian UX/UI Prompt #219 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#219
+   ========================================================================== */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}
+
+html.u219-switching,
+html.u219-switching *,
+html.u219-switching *::before,
+html.u219-switching *::after {
+  transition: none !important;
+}
+
+#themeToggleButton.u219-spinning svg {
+  animation: u219-icon-spin 0.6s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+@keyframes u219-icon-spin {
+  from {
+    transform: rotate(-90deg) scale(0.86);
+  }
+  to {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+/* ==========================================================================
+   #237 Line-by-line mask reveal headline
+   Lucian UX/UI Prompt #237 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#237
+   ========================================================================== */
+.hero-headline.u237 {
+  position: relative;
+  padding-bottom: 10px;
+}
+
+.u237-ln {
+  display: block;
+  overflow: hidden;
+  padding: 0 0 0.06em;
+}
+
+.u237-in {
+  display: inline-block;
+  transform-origin: 0 100%;
+}
+
+html.lx-motion .hero-headline.u237:not(.is-in) .u237-in {
+  transform: translateY(108%) rotate(4deg);
+}
+
+html.lx-motion .hero-headline.u237.is-in .u237-in {
+  transform: none;
+  transition: transform 0.9s cubic-bezier(0.2, 0.9, 0.2, 1) calc(var(--i, 0) * 95ms);
+}
+
+.u237-u {
+  position: absolute;
+  left: -4px;
+  top: 0;
+  width: 210px;
+  height: 20px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--ux-accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 240;
+  stroke-dashoffset: 240;
+  pointer-events: none;
+  opacity: 0.9;
+  transition: stroke-dashoffset 0.2s ease;
+}
+
+.hero-headline.u237.is-drawn .u237-u {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.7s cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+/* ==========================================================================
+   #228 Cursor-lit glowing card borders
+   Lucian UX/UI Prompt #228 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#228
+   ========================================================================== */
+@media (hover: hover) and (pointer: fine) {
+  .u228-c {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    --cx: -500px;
+    --cy: -500px;
+    --o: 0;
+  }
+
+  .u228-c::before,
+  .u228-c::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  /* 1.5px 径向光环，仅沿卡片边框显示 */
+  .u228-c::before {
+    z-index: 2;
+    padding: 1.5px;
+    background: radial-gradient(
+      160px circle at var(--cx) var(--cy),
+      rgba(var(--u228-a), calc(var(--o) * 1)),
+      rgba(var(--u228-b), calc(var(--o) * 0.5)) 40%,
+      transparent 70%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+
+  /* 内部柔和光晕 */
+  .u228-c::after {
+    z-index: 0;
+    background: radial-gradient(
+      220px circle at var(--cx) var(--cy),
+      rgba(var(--u228-a), calc(var(--o) * 0.14)),
+      transparent 60%
+    );
+  }
+
+  .u228-c > * {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+/* ==========================================================================
+   #370 Timeline that lights up
+   Lucian UX/UI Prompt #370 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#370
+   ========================================================================== */
+.timeline.u370-tl {
+  position: relative;
+  padding-left: 28px;
+}
+
+.u370-ln {
+  position: absolute;
+  left: 9px;
+  top: 18px;
+  bottom: 18px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--ux-line);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.u370-ln i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(var(--ux-accent), var(--ux-accent-2));
+  transform-origin: 50% 0;
+  transform: scaleY(var(--p, 0));
+  will-change: transform;
+}
+
+.u370-ln i::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: var(--ux-accent-2);
+  box-shadow: 0 0 12px var(--ux-accent-2);
+  opacity: calc(min(var(--p, 0) * 10, 1));
+  transform: scaleY(calc(1 / max(var(--p, 0), 0.02)));
+}
+
+.timeline.u370-tl .activity-card {
+  position: relative;
+}
+
+.u370-dot {
+  position: absolute;
+  left: -25px;
+  top: 26px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ux-surface);
+  box-shadow: 0 0 0 2.5px var(--ux-line-2);
+  pointer-events: none;
+  z-index: 1;
+  transition:
+    box-shadow 0.3s ease,
+    transform 0.45s var(--ux-spring),
+    background-color 0.3s ease;
+}
+
+.activity-card.u370-on .u370-dot {
+  background: var(--ux-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ux-accent) 26%, transparent);
+  transform: scale(1.15);
+}
+
+/* 仅非编辑态时给卡片施加柔和进场过渡，避免干扰拖拽排序 */
+html.lx-motion .timeline.u370-tl .activity-card.u370-ev:not(.editable) {
+  opacity: 0.72;
+  transform: translateX(14px);
+  transition:
+    opacity 0.4s ease,
+    transform 0.6s var(--ux-spring),
+    box-shadow 0.22s ease,
+    border-color 0.22s ease;
+}
+
+html.lx-motion .timeline.u370-tl .activity-card.u370-ev.u370-on:not(.editable) {
+  opacity: 1;
+  transform: none;
+}
+
+html.lx-motion .timeline.u370-tl .activity-card.u370-ev.u370-on:not(.editable):hover {
+  transform: translateY(-2px);
+}
+
+@media (max-width: 720px) {
+  .timeline.u370-tl {
+    padding-left: 18px;
+  }
+
+  .u370-ln {
+    left: 5px;
+  }
+
+  .u370-dot {
+    left: -18px;
+    width: 11px;
+    height: 11px;
+    top: 22px;
+  }
+}
+
+/* ==========================================================================
+   #098 Live metric with rolling digits
+   Lucian UX/UI Prompt #098 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#098
+   ========================================================================== */
+.u098-num {
+  display: inline-flex;
+  align-items: flex-start;
+  height: 1.16em;
+  line-height: 1.16em;
+  overflow: hidden;
+  vertical-align: baseline;
+  font-variant-numeric: tabular-nums;
+  -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+}
+
+.u098-col {
+  display: inline-flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--d, 0) * -1.16em));
+  transition: transform 0.9s cubic-bezier(0.3, 1.25, 0.5, 1);
+  transition-delay: calc(var(--i, 0) * 45ms);
+  will-change: transform;
+}
+
+.u098-col span {
+  display: block;
+  height: 1.16em;
+  line-height: 1.16em;
+}
+
+.u098-sym {
+  display: inline-block;
+  height: 1.16em;
+  line-height: 1.16em;
+}
+
+/* ==========================================================================
+   #461 Boarding pass (3D tilt + holographic sheen + drifting plane)
+   Lucian UX/UI Prompt #461 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#461
+   ========================================================================== */
+.overview-hero {
+  perspective: 760px;
+}
+
+.hero-side.u461-card {
+  --u461-rx: 0;
+  --u461-ry: 0;
+  --u461-nx: 0;
+  --u461-ny: 0;
+  --u461-hot: 0;
+  position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--u461-rx) * 1deg)) rotateY(calc(var(--u461-ry) * 1deg));
+  will-change: transform;
+}
+
+.hero-side.u461-card .u461-lay {
+  position: relative;
+  z-index: 1;
+  transform: translate(
+    calc(var(--u461-nx) * var(--u461-d, 2px)),
+    calc(var(--u461-ny) * var(--u461-d, 2px) * 0.7)
+  );
+}
+
+.hero-side.u461-card .hero-route-label.u461-lay {
+  --u461-d: 1.5px;
+}
+
+.hero-side.u461-card .hero-route.u461-lay {
+  --u461-d: 3.5px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.hero-side.u461-card .hero-tags.u461-lay {
+  --u461-d: 2px;
+}
+
+.u461-pa {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 22px;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.u461-arc {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.u461-arc path {
+  fill: none;
+  stroke: var(--ux-line-2);
+  stroke-width: 1.5;
+  stroke-dasharray: 2.5 3.5;
+  stroke-linecap: round;
+}
+
+.u461-pl {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  color: var(--ux-accent);
+  transform: translateY(-2px) translateX(calc(var(--u461-nx) * 7px))
+    rotate(calc(var(--u461-nx) * 9deg));
+}
+
+.u461-pl svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+
+.u461-sh,
+.u461-gl {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  opacity: var(--u461-hot);
+  transition: opacity 0.45s var(--ux-ease);
+}
+
+.u461-sh {
+  background: linear-gradient(
+      110deg,
+      transparent 30%,
+      rgba(255, 150, 225, 0.14) 40%,
+      rgba(150, 200, 255, 0.18) 47%,
+      rgba(150, 245, 215, 0.14) 54%,
+      transparent 63%
+    )
+    0 0 / 576px 100% no-repeat;
+  background-position-x: calc(var(--u461-nx) * -150px - 144px);
+}
+
+.u461-gl {
+  background: radial-gradient(
+    circle at calc(50% + var(--u461-nx) * 60%) calc(50% + var(--u461-ny) * 70%),
+    rgba(255, 255, 255, 0.2),
+    transparent 55%
+  );
+}
+
+/* ==========================================================================
+   无障碍动效降级与打印清理
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html.lx-motion .hero-headline.u237:not(.is-in) .u237-in,
+  html.lx-motion .timeline.u370-tl .activity-card.u370-ev:not(.editable) {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .u237-u {
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+
+  #themeToggleButton.u219-spinning svg {
+    animation: none;
+  }
+
+  .u098-col {
+    transition: none;
+  }
+
+  .hero-side.u461-card,
+  .hero-side.u461-card .u461-lay,
+  .u461-pl {
+    transform: none;
+  }
+
+  .u461-sh,
+  .u461-gl {
+    display: none;
+  }
+}
+
+@media print {
+  .u237-u,
+  .u228-c::before,
+  .u228-c::after,
+  .u370-ln,
+  .u370-dot,
+  .u461-sh,
+  .u461-gl,
+  .u461-pa {
+    display: none !important;
+  }
+
+  .timeline.u370-tl {
+    padding-left: 0 !important;
+  }
+}
